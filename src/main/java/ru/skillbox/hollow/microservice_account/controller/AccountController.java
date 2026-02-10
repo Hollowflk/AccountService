@@ -30,4 +30,10 @@ public class AccountController {
         Account account = accountService.getAccount(accountId);
         return ResponseEntity.ok(mapper.toDto(account));
     }
+
+    @PutMapping("/block/{id}")
+    public ResponseEntity<Void> blockAccount(@PathVariable("id") UUID accountId) {
+        accountService.block(accountId);
+        return ResponseEntity.ok().build();
+    }
 }
