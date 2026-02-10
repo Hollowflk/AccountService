@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.skillbox.hollow.microservice_account.dto.AccountDto;
 import ru.skillbox.hollow.microservice_account.exception.AccountNotFoundException;
 import ru.skillbox.hollow.microservice_account.mapper.AccountMapper;
 import ru.skillbox.hollow.microservice_account.model.Account;

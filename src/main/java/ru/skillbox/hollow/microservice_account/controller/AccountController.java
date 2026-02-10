@@ -9,6 +9,8 @@ import ru.skillbox.hollow.microservice_account.model.Account;
 import ru.skillbox.hollow.microservice_account.request.NewAccountRequest;
 import ru.skillbox.hollow.microservice_account.service.impl.AccountService;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/v1/account")
 @RequiredArgsConstructor
@@ -21,5 +23,11 @@ public class AccountController {
     public ResponseEntity<AccountDto> createAccount(@RequestBody NewAccountRequest request) {
         Account newAccount = accountService.createAccount(request);
         return ResponseEntity.ok(mapper.toDto(newAccount));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<AccountDto> getAccountById(@PathVariable("id") UUID accountId) {
+        Account account = accountService.getAccount(accountId);
+        return ResponseEntity.ok(mapper.toDto(account));
     }
 }
