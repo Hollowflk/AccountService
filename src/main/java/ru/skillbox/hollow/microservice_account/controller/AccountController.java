@@ -1,0 +1,25 @@
+package ru.skillbox.hollow.microservice_account.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import ru.skillbox.hollow.microservice_account.dto.AccountDto;
+import ru.skillbox.hollow.microservice_account.mapper.AccountMapper;
+import ru.skillbox.hollow.microservice_account.model.Account;
+import ru.skillbox.hollow.microservice_account.request.NewAccountRequest;
+import ru.skillbox.hollow.microservice_account.service.impl.AccountService;
+
+@RestController
+@RequestMapping("/api/v1/account")
+@RequiredArgsConstructor
+public class AccountController {
+
+    private final AccountService accountService;
+    private final AccountMapper mapper;
+
+    @PostMapping
+    public ResponseEntity<AccountDto> createAccount(@RequestBody NewAccountRequest request) {
+        Account newAccount = accountService.createAccount(request);
+        return ResponseEntity.ok(mapper.toDto(newAccount));
+    }
+}
