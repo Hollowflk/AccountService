@@ -36,4 +36,10 @@ public class AccountController {
         accountService.block(accountId);
         return ResponseEntity.ok().build();
     }
+
+    @DeleteMapping("block/{id}")
+    public ResponseEntity<Void> deleteAccount(@PathVariable("id") UUID accountId) {
+        accountService.delete(accountId);
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -10,4 +10,5 @@ public interface AccountService {
     Account getAccount(UUID id);
     Account createAccount(NewAccountRequest request);
     void block(UUID accountId);
+    void delete(UUID accountId);
 }

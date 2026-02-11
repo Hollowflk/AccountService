@@ -56,4 +56,13 @@ public class AccountServiceImpl implements AccountService{
         repository.save(account);
         log.info("Аккаунт с id {} заблокирован.", accountId);
     }
+
+    @Override
+    public void delete(UUID accountId) {
+        Account account = repository.findById(accountId).orElseThrow(
+                () -> new AccountNotFoundException(MessageFormat.format("Аккаунт с таким id {0} не найден.", accountId))
+        );
+        repository.delete(account);
+        log.info("Аккаунт с id: {} удалён.", accountId);
+    }
 }
