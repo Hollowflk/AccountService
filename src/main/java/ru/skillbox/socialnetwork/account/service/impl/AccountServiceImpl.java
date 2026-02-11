@@ -1,14 +1,14 @@
-package ru.skillbox.hollow.microservice_account.service.impl;
+package ru.skillbox.socialnetwork.account.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.skillbox.hollow.microservice_account.exception.AccountNotFoundException;
-import ru.skillbox.hollow.microservice_account.mapper.AccountMapper;
-import ru.skillbox.hollow.microservice_account.model.Account;
-import ru.skillbox.hollow.microservice_account.repository.AccountRepository;
-import ru.skillbox.hollow.microservice_account.request.NewAccountRequest;
+import ru.skillbox.socialnetwork.account.exception.AccountNotFoundException;
+import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
+import ru.skillbox.socialnetwork.account.model.Account;
+import ru.skillbox.socialnetwork.account.repository.AccountRepository;
+import ru.skillbox.socialnetwork.account.request.NewAccountRequest;
 
 import java.text.MessageFormat;
 import java.time.LocalDateTime;

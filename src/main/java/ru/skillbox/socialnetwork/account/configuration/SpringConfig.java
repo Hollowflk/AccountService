@@ -1,4 +1,4 @@
-package ru.skillbox.hollow.microservice_account.configuration;
+package ru.skillbox.socialnetwork.account.configuration;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;

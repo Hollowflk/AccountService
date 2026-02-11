@@ -1,4 +1,4 @@
-package ru.skillbox.hollow.microservice_account.dto;
+package ru.skillbox.socialnetwork.account.dto;
 
 import lombok.Getter;
 import lombok.Setter;

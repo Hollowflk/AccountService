@@ -1,8 +1,8 @@
-package ru.skillbox.hollow.microservice_account.repository;
+package ru.skillbox.socialnetwork.account.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-import ru.skillbox.hollow.microservice_account.model.Account;
+import ru.skillbox.socialnetwork.account.model.Account;
 
 import java.util.UUID;
 

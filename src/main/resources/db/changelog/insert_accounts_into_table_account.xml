@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.0.xsd">
+
+    <changeSet id="insert_accounts_into_table_accounts" author="hollow">
+        <insert tableName="account">
+            <column name="id" value="834ebe3d-1824-464a-8346-dc73f8c62e07"/>
+            <column name="email" value="some@mail.ru"/>
+            <column name="phone" value="89994445590"/>
+            <column name="city" value="Moscow"/>
+            <column name="country" value="Russia"/>
+            <column name="first_name" value="Ivan"/>
+            <column name="last_name" value="Ivanovich"/>
+            <column name="reg_date" value="2026-02-11T16:55:45.039Z"/>
+            <column name="birth_date" value="2026-02-11"/>
+            <column name="last_online_time" value="2026-02-11T16:55:45.039Z"/>
+            <column name="is_online" value="true"/>
+            <column name="is_blocked" value="false"/>
+            <column name="is_deleted" value="false"/>
+            <column name="created_on" value="2026-02-11T16:55:45.039Z"/>
+            <column name="updated_on" value="2026-02-11T16:55:45.039Z"/>
+        </insert>
+
+        <insert tableName="account">
+            <column name="id" value="834ebe3d-1824-464a-8346-dc73f8c62e11"/>
+            <column name="email" value="some2@mail.ru"/>
+            <column name="phone" value="89994445591"/>
+            <column name="city" value="Voronezh"/>
+            <column name="country" value="Russia"/>
+            <column name="first_name" value="Yan"/>
+            <column name="last_name" value="Yanovich"/>
+            <column name="reg_date" value="2026-02-11T16:55:45.039Z"/>
+            <column name="birth_date" value="2026-02-09"/>
+            <column name="last_online_time" value="2026-02-11T16:55:45.039Z"/>
+            <column name="is_online" value="true"/>
+            <column name="is_blocked" value="false"/>
+            <column name="is_deleted" value="false"/>
+            <column name="created_on" value="2026-02-11T16:55:45.039Z"/>
+            <column name="updated_on" value="2026-02-11T16:55:45.039Z"/>
+        </insert>
+
+        <insert tableName="account">
+            <column name="id" value="834ebe5d-1824-464a-8346-dc73f8c62e07"/>
+            <column name="email" value="some3@mail.ru"/>
+            <column name="phone" value="89994445587"/>
+            <column name="city" value="Vladivostok"/>
+            <column name="country" value="Russia"/>
+            <column name="first_name" value="Oleg"/>
+            <column name="last_name" value="Olegovich"/>
+            <column name="reg_date" value="2026-02-11T16:55:45.039Z"/>
+            <column name="birth_date" value="2026-01-01"/>
+            <column name="last_online_time" value="2026-02-11T16:55:45.039Z"/>
+            <column name="is_online" value="true"/>
+            <column name="is_blocked" value="false"/>
+            <column name="is_deleted" value="false"/>
+            <column name="created_on" value="2026-02-11T16:55:45.039Z"/>
+            <column name="updated_on" value="2026-02-11T16:55:45.039Z"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

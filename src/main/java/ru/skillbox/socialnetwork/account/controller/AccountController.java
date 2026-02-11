@@ -1,13 +1,13 @@
-package ru.skillbox.hollow.microservice_account.controller;
+package ru.skillbox.socialnetwork.account.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ru.skillbox.hollow.microservice_account.dto.AccountDto;
-import ru.skillbox.hollow.microservice_account.mapper.AccountMapper;
-import ru.skillbox.hollow.microservice_account.model.Account;
-import ru.skillbox.hollow.microservice_account.request.NewAccountRequest;
-import ru.skillbox.hollow.microservice_account.service.impl.AccountService;
+import ru.skillbox.socialnetwork.account.dto.AccountDto;
+import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
+import ru.skillbox.socialnetwork.account.model.Account;
+import ru.skillbox.socialnetwork.account.request.NewAccountRequest;
+import ru.skillbox.socialnetwork.account.service.impl.AccountService;
 
 import java.util.UUID;
 

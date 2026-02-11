@@ -1,4 +1,4 @@
-package ru.skillbox.hollow.microservice_account.request;
+package ru.skillbox.socialnetwork.account.request;
 
 import lombok.Getter;
 import lombok.Setter;

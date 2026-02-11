@@ -1,7 +1,7 @@
-package ru.skillbox.hollow.microservice_account.service.impl;
+package ru.skillbox.socialnetwork.account.service.impl;
 
-import ru.skillbox.hollow.microservice_account.model.Account;
-import ru.skillbox.hollow.microservice_account.request.NewAccountRequest;
+import ru.skillbox.socialnetwork.account.model.Account;
+import ru.skillbox.socialnetwork.account.request.NewAccountRequest;
 
 import java.util.UUID;
 

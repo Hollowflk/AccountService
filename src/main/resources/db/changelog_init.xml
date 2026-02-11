@@ -6,4 +6,5 @@
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.0.xsd">
 
     <include file="classpath:db/changelog/create_table_account.xml"/>
+    <include file="classpath:db/changelog/insert_accounts_into_table_account.xml"/>
 </databaseChangeLog>

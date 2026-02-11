@@ -1,4 +1,4 @@
-package ru.skillbox.hollow.microservice_account.model;
+package ru.skillbox.socialnetwork.account.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
