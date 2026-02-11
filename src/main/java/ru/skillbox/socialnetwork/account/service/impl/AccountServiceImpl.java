@@ -3,15 +3,20 @@ package ru.skillbox.socialnetwork.account.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.skillbox.socialnetwork.account.dto.AccountByFilterDto;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
+import ru.skillbox.socialnetwork.account.dto.AccountSearchDto;
 import ru.skillbox.socialnetwork.account.exception.AccountNotFoundException;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
 import ru.skillbox.socialnetwork.account.repository.AccountRepository;
 import ru.skillbox.socialnetwork.account.request.NewAccountRequest;
+import ru.skillbox.socialnetwork.account.specification.AccountSpecification;
 
 import java.text.MessageFormat;
 import java.time.LocalDateTime;
@@ -31,6 +36,17 @@ public class AccountServiceImpl implements AccountService {
         Page<Account> accounts = repository.findAll(pageable);
         return accounts.map(mapper::toDto);
     }
+
+    @Override
+    public Page<AccountDto> findByFilter(AccountByFilterDto filterDto) {
+        log.info("Поиск аккаунтов по фильтру.");
+        Pageable pageable = PageRequest.of(filterDto.getPageNumber(), filterDto.getPageSize());
+        AccountSearchDto searchDto = filterDto.getAccountSearchDto();
+        Specification<Account> specification = createSpecification(searchDto);
+        Page<Account> accounts = repository.findAll(specification, pageable);
+        return accounts.map(mapper::toDto);
+    }
+
 
     @Override
     public Account getAccount(UUID id) {
@@ -76,5 +92,13 @@ public class AccountServiceImpl implements AccountService {
         );
         repository.delete(account);
         log.info("Аккаунт с id: {} удалён.", accountId);
+    }
+
+    private Specification<Account> createSpecification(AccountSearchDto searchDto) {
+        return Specification
+                .where(AccountSpecification.hasCity(searchDto.getCity()))
+                .and(AccountSpecification.hasCountry(searchDto.getCountry()))
+                .and(AccountSpecification.hasFirstName(searchDto.getFirstName()))
+                .and(AccountSpecification.hasLastName(searchDto.getLastName()));
     }
 }

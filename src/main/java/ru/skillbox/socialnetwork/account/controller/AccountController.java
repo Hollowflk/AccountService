@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import ru.skillbox.socialnetwork.account.dto.AccountByFilterDto;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
@@ -30,6 +31,11 @@ public class AccountController {
     @GetMapping
     public Page<AccountDto> getAccount(Pageable pageable) {
         return accountService.findAll(pageable);
+    }
+
+    @PostMapping("/searchByFilter")
+    public Page<AccountDto> searchByFilter(@RequestBody AccountByFilterDto accountByFilterDto) {
+        return accountService.findByFilter(accountByFilterDto);
     }
 
     @GetMapping("/{id}")
