@@ -2,8 +2,11 @@ package ru.skillbox.socialnetwork.account.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.skillbox.socialnetwork.account.dto.AccountDto;
 import ru.skillbox.socialnetwork.account.exception.AccountNotFoundException;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
@@ -17,10 +20,17 @@ import java.util.UUID;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class AccountServiceImpl implements AccountService{
+public class AccountServiceImpl implements AccountService {
 
     private final AccountRepository repository;
     private final AccountMapper mapper;
+
+    @Override
+    public Page<AccountDto> findAll(Pageable pageable) {
+        log.info("Поиск всех аккаунтов.");
+        Page<Account> accounts = repository.findAll(pageable);
+        return accounts.map(mapper::toDto);
+    }
 
     @Override
     public Account getAccount(UUID id) {
@@ -48,6 +58,7 @@ public class AccountServiceImpl implements AccountService{
     }
 
     @Override
+    @Transactional
     public void block(UUID accountId) {
         Account account = repository.findById(accountId).orElseThrow(
                 () -> new AccountNotFoundException(MessageFormat.format("Аккаунт с таким id {0} не найден.", accountId))
@@ -58,6 +69,7 @@ public class AccountServiceImpl implements AccountService{
     }
 
     @Override
+    @Transactional
     public void delete(UUID accountId) {
         Account account = repository.findById(accountId).orElseThrow(
                 () -> new AccountNotFoundException(MessageFormat.format("Аккаунт с таким id {0} не найден.", accountId))

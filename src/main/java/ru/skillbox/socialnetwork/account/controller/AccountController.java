@@ -1,6 +1,8 @@
 package ru.skillbox.socialnetwork.account.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
@@ -23,6 +25,11 @@ public class AccountController {
     public ResponseEntity<AccountDto> createAccount(@RequestBody NewAccountRequest request) {
         Account newAccount = accountService.createAccount(request);
         return ResponseEntity.ok(mapper.toDto(newAccount));
+    }
+
+    @GetMapping
+    public Page<AccountDto> getAccount(Pageable pageable) {
+        return accountService.findAll(pageable);
     }
 
     @GetMapping("/{id}")
