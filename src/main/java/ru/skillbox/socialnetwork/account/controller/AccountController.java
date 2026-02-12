@@ -12,6 +12,7 @@ import ru.skillbox.socialnetwork.account.model.Account;
 import ru.skillbox.socialnetwork.account.request.NewAccountRequest;
 import ru.skillbox.socialnetwork.account.service.impl.AccountService;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -42,6 +43,11 @@ public class AccountController {
     public ResponseEntity<AccountDto> getAccountById(@PathVariable("id") UUID accountId) {
         Account account = accountService.getAccount(accountId);
         return ResponseEntity.ok(mapper.toDto(account));
+    }
+
+    @GetMapping("/accountIds")
+    public Page<AccountDto> getAccountsIds(@RequestParam("ids") List<String> ids, Pageable pageable) {
+        return accountService.findAccountsByIds(ids, pageable).map(mapper::toDto);
     }
 
     @PutMapping("/block/{id}")

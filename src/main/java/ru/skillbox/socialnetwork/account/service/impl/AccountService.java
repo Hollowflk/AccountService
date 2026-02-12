@@ -7,6 +7,7 @@ import ru.skillbox.socialnetwork.account.dto.AccountDto;
 import ru.skillbox.socialnetwork.account.model.Account;
 import ru.skillbox.socialnetwork.account.request.NewAccountRequest;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface AccountService {
@@ -14,6 +15,7 @@ public interface AccountService {
     Page<AccountDto> findAll(Pageable pageable);
     Page<AccountDto> findByFilter(AccountByFilterDto filterDto);
     Account getAccount(UUID id);
+    Page<Account> findAccountsByIds(List<String> ids, Pageable pageable);
     Account createAccount(NewAccountRequest request);
     void block(UUID accountId);
     void delete(UUID accountId);

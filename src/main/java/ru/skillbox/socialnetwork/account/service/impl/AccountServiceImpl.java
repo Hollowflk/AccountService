@@ -3,6 +3,7 @@ package ru.skillbox.socialnetwork.account.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -20,6 +21,7 @@ import ru.skillbox.socialnetwork.account.specification.AccountSpecification;
 
 import java.text.MessageFormat;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -54,6 +56,16 @@ public class AccountServiceImpl implements AccountService {
         return repository.findById(id).orElseThrow(
                 () -> new AccountNotFoundException(MessageFormat.format("Аккаунт с таким id {0} не найден.", id))
         );
+    }
+
+    @Override
+    public Page<Account> findAccountsByIds(List<String> ids, Pageable pageable) {
+        log.info("Поиск аккаунтов по id {}.", ids);
+        List<UUID> uuids = ids.stream()
+                .map(UUID::fromString)
+                .toList();
+        List<Account> accounts = repository.findAllById(uuids);
+        return new PageImpl<>(accounts, pageable, accounts.size());
     }
 
     @Override
