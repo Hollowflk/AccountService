@@ -52,10 +52,20 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public Account getAccount(UUID id) {
-        log.info("Поиск пользователя с id {}", id);
+        log.info("Поиск аккаунта с id {}", id);
         return repository.findById(id).orElseThrow(
                 () -> new AccountNotFoundException(MessageFormat.format("Аккаунт с таким id {0} не найден.", id))
         );
+    }
+
+    @Override
+    public List<AccountDto> find(List<String> accountsIds) {
+        log.info("Поиск аккаунтов с id: {}", accountsIds);
+        List<UUID> uuids = accountsIds.stream()
+                .map(UUID::fromString)
+                .toList();
+        List<Account> accounts = repository.findAllById(uuids);
+        return accounts.stream().map(mapper::toDto).toList();
     }
 
     @Override

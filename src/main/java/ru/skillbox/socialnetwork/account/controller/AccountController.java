@@ -45,6 +45,11 @@ public class AccountController {
         return ResponseEntity.ok(mapper.toDto(account));
     }
 
+    @PostMapping("/find")
+    public ResponseEntity<List<AccountDto>> find(@RequestBody List<String> accountsIds) {
+        return ResponseEntity.ok(accountService.find(accountsIds));
+    }
+
     @GetMapping("/accountIds")
     public Page<AccountDto> getAccountsIds(@RequestParam("ids") List<String> ids, Pageable pageable) {
         return accountService.findAccountsByIds(ids, pageable).map(mapper::toDto);

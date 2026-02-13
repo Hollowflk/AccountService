@@ -15,6 +15,7 @@ public interface AccountService {
     Page<AccountDto> findAll(Pageable pageable);
     Page<AccountDto> findByFilter(AccountByFilterDto filterDto);
     Account getAccount(UUID id);
+    List<AccountDto> find(List<String> accountsIds);
     Page<Account> findAccountsByIds(List<String> ids, Pageable pageable);
     Account createAccount(NewAccountRequest request);
     void block(UUID accountId);
