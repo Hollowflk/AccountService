@@ -24,6 +24,21 @@ public class AccountController {
     private final AccountService accountService;
     private final AccountMapper mapper;
 
+    @GetMapping("/me")
+    public ResponseEntity<AccountDto> getMe() {
+        return null;
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<AccountDto> updateMe(@RequestBody AccountDto accountDto) {
+        return null;
+    }
+
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> deleteMe() {
+        return null;
+    }
+
     @PostMapping
     public ResponseEntity<AccountDto> createAccount(@RequestBody NewAccountRequest request) {
         Account newAccount = accountService.createAccount(request);
