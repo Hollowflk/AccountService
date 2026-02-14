@@ -1,0 +1,234 @@
+package ru.skillbox.socialnetwork.account.service.impl;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.parameters.P;
+import ru.skillbox.socialnetwork.account.dto.AccountDto;
+import ru.skillbox.socialnetwork.account.exception.AccountNotFoundException;
+import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
+import ru.skillbox.socialnetwork.account.model.Account;
+import ru.skillbox.socialnetwork.account.repository.AccountRepository;
+import ru.skillbox.socialnetwork.account.request.NewAccountRequest;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class AccountServiceImplTest {
+
+    @Mock
+    private AccountRepository repository;
+
+    @Mock
+    private AccountMapper mapper;
+
+    @InjectMocks
+    private AccountServiceImpl service;
+
+    @Test
+    @DisplayName("Поиск всех аккаунтов")
+    void findAll() {
+        Pageable pageable = PageRequest.of(0, 10);
+        Account account = new Account();
+        AccountDto accountDto = new AccountDto();
+        Page<Account> accountPage = new PageImpl<>(List.of(account));
+
+        when(repository.findAll(pageable)).thenReturn(accountPage);
+        when(mapper.toDto(account)).thenReturn(accountDto);
+
+        Page<AccountDto> result = service.findAll(pageable);
+
+        assertNotNull(result);
+        assertEquals(1, result.getContent().size());
+        assertEquals(accountDto, result.getContent().get(0));
+        verify(repository, times(1)).findAll(pageable);
+        verify(mapper, times(1)).toDto(any(Account.class));
+    }
+
+    @Test
+    void findByFilter() {
+    }
+
+    @Test
+    @DisplayName("Поиск аккаунта, если он существует")
+    void getAccount_if_exist() {
+        UUID id = UUID.randomUUID();
+        Account expectedAccount = new Account();
+        expectedAccount.setId(id);
+
+        when(repository.findById(id)).thenReturn(Optional.of(expectedAccount));
+
+        Account result = service.getAccount(id);
+
+        assertNotNull(result);
+        assertEquals(id, result.getId());
+        verify(repository, times(1)).findById(id);
+    }
+
+    @Test
+    @DisplayName("Поиск аккаунта, если он не существует")
+    void getAccount_if_not_exist() {
+        UUID id = UUID.randomUUID();
+
+        when(repository.findById(id)).thenReturn(Optional.empty());
+
+        AccountNotFoundException exception = assertThrows(AccountNotFoundException.class, () -> {
+            service.getAccount(id);
+        });
+
+        assertTrue(exception.getMessage().contains(id.toString()));
+        verify(repository, times(1)).findById(id);
+    }
+
+    @Test
+    @DisplayName("Поиск аккаунтов по ids и возврат dto.")
+    void find() {
+        String id1 = UUID.randomUUID().toString();
+        String id2 = UUID.randomUUID().toString();
+        List<String> ids = List.of(id1, id2);
+        List<UUID> uuids = List.of(UUID.fromString(id1), UUID.fromString(id2));
+
+        Account account1 = new Account();
+        account1.setId(UUID.fromString(id1));
+        Account account2 = new Account();
+        account2.setId(UUID.fromString(id2));
+
+        AccountDto dto1 = new AccountDto();
+        dto1.setId(account1.getId());
+        AccountDto dto2 = new AccountDto();
+        dto2.setId(account2.getId());
+
+        when(repository.findAllById(anyList())).thenReturn(List.of(account1, account2));
+        when(mapper.toDto(account1)).thenReturn(dto1);
+        when(mapper.toDto(account2)).thenReturn(dto2);
+
+        List<AccountDto> result = service.find(ids);
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals(UUID.fromString(id1), result.get(0).getId());
+        assertEquals(UUID.fromString(id2), result.get(1).getId());
+
+        verify(repository).findAllById(uuids);
+        verify(mapper, times(2)).toDto(any(Account.class));
+    }
+
+    @Test
+    @DisplayName("Поиск аккаунтов по ids")
+    void findAccountsByIds() {
+        String id1 = UUID.randomUUID().toString();
+        String id2 = UUID.randomUUID().toString();
+        List<String> ids = List.of(id1, id2);
+        List<UUID> uuids = ids.stream().map(UUID::fromString).toList();
+        Pageable pageable = PageRequest.of(0, 10);
+
+        Account account1 = new Account();
+        account1.setId(UUID.fromString(id1));
+        Account account2 = new Account();
+        account2.setId(UUID.fromString(id2));
+
+        when(repository.findAllById(uuids)).thenReturn(List.of(account1, account2));
+
+        Page<Account> result = service.findAccountsByIds(ids, pageable);
+
+        verify(repository).findAllById(uuids);
+        assertNotNull(result);
+        assertEquals(2, result.stream().toList().size());
+        assertEquals(UUID.fromString(id1), result.getContent().get(0).getId());
+        assertEquals(UUID.fromString(id2), result.getContent().get(1).getId());
+    }
+
+    @Test
+    @DisplayName("Создание аккаунта")
+    void createAccount() {
+        NewAccountRequest request = new NewAccountRequest();
+        Account account = new Account();
+        account.setEmail("Some@mail.ru");
+        account.setPhone("89993334455");
+        account.setCity("Moscow");
+        account.setCountry("Russia");
+        account.setFirstName("Ivan");
+        account.setLastName("Ivanov");
+        account.setBirthDate(LocalDate.of(2000, 1, 5));
+
+        when(mapper.toEntity(request)).thenReturn(account);
+        when(repository.save(any(Account.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Account result = service.createAccount(request);
+
+        ArgumentCaptor<Account> accountCaptor = ArgumentCaptor.forClass(Account.class);
+        verify(repository).save(accountCaptor.capture());
+        Account savedAccount = accountCaptor.getValue();
+
+        assertNotNull(savedAccount.getId());
+        assertFalse(savedAccount.isOnline());
+        assertNotNull(savedAccount.getRegDate());
+        assertEquals("Some@mail.ru", savedAccount.getEmail());
+        assertEquals(savedAccount, result);
+    }
+
+    @Test
+    @DisplayName("Блокировка аккаунта, если он существует")
+    void block_if_account_exist() {
+        UUID id = UUID.randomUUID();
+        Account account = new Account();
+        account.setId(id);
+        account.setBlocked(false);
+        when(repository.findById(id)).thenReturn(Optional.of(account));
+        when(repository.save(any(Account.class))).thenAnswer(inv -> inv.getArgument(0));
+        service.block(id);
+
+        ArgumentCaptor<Account> accountCaptor = ArgumentCaptor.forClass(Account.class);
+        verify(repository).save(accountCaptor.capture());
+
+        Account blockedAccount = accountCaptor.getValue();
+        assertTrue(blockedAccount.isBlocked());
+
+        verify(repository, times(1)).findById(id);
+        verify(repository, times(1)).save(any(Account.class));
+    }
+
+    @Test
+    @DisplayName("Блокировка аккаунта, если он не существует")
+    void block_if_account_not_exist() {
+        UUID id = UUID.randomUUID();
+        when(repository.findById(id)).thenReturn(Optional.empty());
+        assertThrows(AccountNotFoundException.class, () -> service.block(id));
+        verify(repository, never()).save(any(Account.class));
+    }
+
+    @Test
+    @DisplayName("Удаление аккаунта, если он существует")
+    void delete_if_account_exist() {
+        UUID id = UUID.randomUUID();
+        Account account = new Account();
+        account.setId(id);
+
+        when(repository.findById(id)).thenReturn(Optional.of(account));
+        service.delete(id);
+        verify(repository, times(1)).delete(account);
+    }
+
+    @Test
+    @DisplayName("Удаление аккаунта, если он не существует")
+    void delete_if_account_not_exist() {
+        UUID id = UUID.randomUUID();
+        when(repository.findById(id)).thenReturn(Optional.empty());
+        assertThrows(AccountNotFoundException.class, () -> service.delete(id));
+        verify(repository, never()).delete(any(Account.class));
+    }
+}
