@@ -59,6 +59,14 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
+    public Page<AccountDto> search(AccountSearchDto searchDto, Pageable pageable) {
+        log.info("Поиск по searchDto.");
+        Specification<Account> specification = createSpecification(searchDto);
+        Page<Account> accounts = repository.findAll(specification, pageable);
+        return accounts.map(mapper::toDto);
+    }
+
+    @Override
     public List<AccountDto> find(List<String> accountsIds) {
         log.info("Поиск аккаунтов с id: {}", accountsIds);
         List<UUID> uuids = accountsIds.stream()

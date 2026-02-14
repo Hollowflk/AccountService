@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.skillbox.socialnetwork.account.dto.AccountByFilterDto;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
+import ru.skillbox.socialnetwork.account.dto.AccountSearchDto;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
 import ru.skillbox.socialnetwork.account.request.NewAccountRequest;
@@ -43,6 +44,11 @@ public class AccountController {
     public ResponseEntity<AccountDto> getAccountById(@PathVariable("id") UUID accountId) {
         Account account = accountService.getAccount(accountId);
         return ResponseEntity.ok(mapper.toDto(account));
+    }
+
+    @GetMapping("/search")
+    public Page<AccountDto> search(AccountSearchDto searchDto, Pageable pageable) {
+        return accountService.search(searchDto, pageable);
     }
 
     @PostMapping("/find")

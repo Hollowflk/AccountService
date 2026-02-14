@@ -11,8 +11,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.parameters.P;
+import ru.skillbox.socialnetwork.account.dto.AccountByFilterDto;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
+import ru.skillbox.socialnetwork.account.dto.AccountSearchDto;
 import ru.skillbox.socialnetwork.account.exception.AccountNotFoundException;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
@@ -60,7 +63,33 @@ class AccountServiceImplTest {
     }
 
     @Test
+    @DisplayName("Поиск по фильтру")
     void findByFilter() {
+        AccountSearchDto accountSearchDto = new AccountSearchDto();
+        accountSearchDto.setFirstName("Ivan");
+
+        AccountByFilterDto accountByFilterDto = new AccountByFilterDto();
+        accountByFilterDto.setAccountSearchDto(accountSearchDto);
+        accountByFilterDto.setPageNumber(0);
+        accountByFilterDto.setPageSize(10);
+
+        Account account = new Account();
+        account.setFirstName("Ivan");
+
+        AccountDto accountDto = new AccountDto();
+        accountDto.setFirstName(account.getFirstName());
+
+        Pageable pageable = PageRequest.of(accountByFilterDto.getPageNumber(), accountByFilterDto.getPageSize());
+        Page<Account> accounts = new PageImpl<>(List.of(account));
+
+        when(repository.findAll(any(Specification.class), eq(pageable))).thenReturn(accounts);
+        when(mapper.toDto(account)).thenReturn(accountDto);
+
+        Page<AccountDto> result = service.findByFilter(accountByFilterDto);
+
+        assertNotNull(result);
+        assertEquals(1, result.getContent().size());
+        assertEquals("Ivan", result.getContent().get(0).getFirstName());
     }
 
     @Test
@@ -230,5 +259,30 @@ class AccountServiceImplTest {
         when(repository.findById(id)).thenReturn(Optional.empty());
         assertThrows(AccountNotFoundException.class, () -> service.delete(id));
         verify(repository, never()).delete(any(Account.class));
+    }
+
+    @Test
+    @DisplayName("Поиск аккаунта")
+    void search() {
+        AccountSearchDto searchDto = new AccountSearchDto();
+        searchDto.setFirstName("Ivan");
+        Pageable pageable = PageRequest.of(0, 10);
+
+        Account account = new Account();
+        AccountDto accountDto = new AccountDto();
+        Page<Account> accountPage = new PageImpl<>(List.of(account));
+
+        when(repository.findAll(any(Specification.class), eq(pageable)))
+                .thenReturn(accountPage);
+        when(mapper.toDto(account)).thenReturn(accountDto);
+
+        Page<AccountDto> result = service.search(searchDto, pageable);
+
+        assertNotNull(result);
+        assertEquals(1, result.getContent().size());
+        assertEquals(accountDto, result.getContent().get(0));
+
+        verify(repository).findAll(any(Specification.class), eq(pageable));
+        verify(mapper).toDto(any(Account.class));
     }
 }
