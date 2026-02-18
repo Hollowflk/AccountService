@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ru.skillbox.socialnetwork.account.dto.AccountByFilterDto;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
@@ -25,18 +26,19 @@ public class AccountController {
     private final AccountMapper mapper;
 
     @GetMapping("/me")
-    public ResponseEntity<AccountDto> getMe() {
-        return null;
+    public ResponseEntity<AccountDto> getMe(@AuthenticationPrincipal UUID userId) {
+        return ResponseEntity.ok(mapper.toDto(accountService.getAccount(userId)));
     }
 
     @PutMapping("/me")
-    public ResponseEntity<AccountDto> updateMe(@RequestBody AccountDto accountDto) {
-        return null;
+    public ResponseEntity<AccountDto> updateMe(@AuthenticationPrincipal UUID userId, @RequestBody AccountDto accountDto) {
+        return ResponseEntity.ok(mapper.toDto(accountService.update(userId, accountDto)));
     }
 
     @DeleteMapping("/me")
-    public ResponseEntity<Void> deleteMe() {
-        return null;
+    public ResponseEntity<Void> deleteMe(@AuthenticationPrincipal UUID userId) {
+        accountService.delete(userId);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping

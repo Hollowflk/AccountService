@@ -10,3 +10,8 @@ spring:
     drop-first: true
     default-schema: public
     change-log: classpath:db/changelog_init.xml
+
+token:
+  signing:
+    secret: FDhLzRIqQYL5EKxXtukClCcNwxYPNAqXmU4zpbDtYpQ
+    expiration: 3600000

@@ -105,6 +105,28 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     @Transactional
+    public Account update(UUID userId, AccountDto dto) {
+        Account updatedAccount = repository.findById(userId)
+                .orElseThrow(() -> new AccountNotFoundException("Аккаунт не найден."));
+
+        updatedAccount.setEmail(dto.getEmail());
+        updatedAccount.setPhone(dto.getPhone());
+        updatedAccount.setPhoto(dto.getPhoto());
+        updatedAccount.setAbout(dto.getAbout());
+        updatedAccount.setCity(dto.getCity());
+        updatedAccount.setCountry(dto.getCountry());
+        updatedAccount.setFirstName(dto.getFirstName());
+        updatedAccount.setLastName(dto.getLastName());
+        updatedAccount.setUpdatedOn(LocalDateTime.now());
+        updatedAccount.setEmojiStatus(dto.getEmojiStatus());
+
+        repository.save(updatedAccount);
+        log.info("Аккаунт с id: {} обновлен.", userId);
+        return updatedAccount;
+    }
+
+    @Override
+    @Transactional
     public void block(UUID accountId) {
         Account account = repository.findById(accountId).orElseThrow(
                 () -> new AccountNotFoundException(MessageFormat.format("Аккаунт с таким id {0} не найден.", accountId))
