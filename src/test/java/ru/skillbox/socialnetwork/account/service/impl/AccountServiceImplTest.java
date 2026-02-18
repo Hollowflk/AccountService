@@ -12,7 +12,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.security.core.parameters.P;
 import ru.skillbox.socialnetwork.account.dto.AccountByFilterDto;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
 import ru.skillbox.socialnetwork.account.dto.AccountSearchDto;
@@ -23,6 +22,7 @@ import ru.skillbox.socialnetwork.account.repository.AccountRepository;
 import ru.skillbox.socialnetwork.account.request.NewAccountRequest;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -284,5 +284,81 @@ class AccountServiceImplTest {
 
         verify(repository).findAll(any(Specification.class), eq(pageable));
         verify(mapper).toDto(any(Account.class));
+    }
+
+    @Test
+    @DisplayName("Обновление аккаунта, если аккаунт найден")
+    void updateAccountIfAccountExist() {
+
+        UUID userId = UUID.randomUUID();
+
+        Account account = new Account();
+        account.setId(userId);
+        account.setEmail("Some@mail.ru");
+        account.setPhone("99999999");
+        account.setPhoto("somePhoto");
+        account.setAbout("about");
+        account.setCity("someCity");
+        account.setCountry("someCountry");
+        account.setFirstName("someName");
+        account.setLastName("someLastName");
+        account.setRegDate(LocalDateTime.now());
+        account.setBirthDate(LocalDate.of(2000, 1, 1));
+        account.setLastOnlineTime(LocalDateTime.now());
+        account.setOnline(true);
+        account.setBlocked(false);
+        account.setDeleted(false);
+        account.setPhotoName("somePhotoName");
+        account.setCreatedOn(LocalDateTime.now());
+        account.setUpdatedOn(LocalDateTime.now());
+        account.setEmojiStatus("someEmoji");
+
+        AccountDto dto = new AccountDto();
+        dto.setEmail("SomeDto@mail.ru");
+        dto.setPhone("888888");
+        dto.setPhoto("someDtoPhoto");
+        dto.setAbout("aboutDto");
+        dto.setCity("someDTOCity");
+        dto.setCountry("someDtoCountry");
+        dto.setFirstName("someDtoName");
+        dto.setLastName("someDtoLastName");
+        dto.setLastOnlineTime(LocalDateTime.now());
+        dto.setPhotoName("somePhotoName");
+        dto.setUpdatedOn(LocalDateTime.now());
+        dto.setEmojiStatus("someEmoji");
+
+        when(repository.findById(userId)).thenReturn(Optional.of(account));
+        when(repository.save(any(Account.class))).thenAnswer(invocationOnMock -> invocationOnMock.getArgument(0));
+
+        Account result = service.update(userId, dto);
+
+        assertNotNull(result);
+        assertEquals(dto.getFirstName(), result.getFirstName());
+        assertEquals(dto.getEmail(), result.getEmail());
+
+
+    }
+
+    @Test
+    @DisplayName("Обновление аккаунта, если аккаунт не существует")
+    void updateAccountIfAccountNotExist() {
+
+        AccountDto dto = new AccountDto();
+        dto.setEmail("SomeDto@mail.ru");
+        dto.setPhone("888888");
+        dto.setPhoto("someDtoPhoto");
+        dto.setAbout("aboutDto");
+        dto.setCity("someDTOCity");
+        dto.setCountry("someDtoCountry");
+        dto.setFirstName("someDtoName");
+        dto.setLastName("someDtoLastName");
+        dto.setLastOnlineTime(LocalDateTime.now());
+        dto.setPhotoName("somePhotoName");
+        dto.setUpdatedOn(LocalDateTime.now());
+        dto.setEmojiStatus("someEmoji");
+
+        UUID userId = UUID.randomUUID();
+        when(repository.findById(userId)).thenReturn(Optional.empty());
+        assertThrows(AccountNotFoundException.class, () -> service.update(userId, dto));
     }
 }

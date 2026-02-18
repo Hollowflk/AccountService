@@ -47,7 +47,7 @@ public class AccountDto {
 
     private LocalDateTime createdOn;
 
-    private LocalDateTime updatedOne;
+    private LocalDateTime updatedOn;
 
     private String emojiStatus;
 }
