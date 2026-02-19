@@ -1,0 +1,25 @@
+package ru.skillbox.socialnetwork.account.kafka;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Service;
+import ru.skillbox.socialnetwork.account.event.UserRegisteredEvent;
+import ru.skillbox.socialnetwork.account.service.impl.AccountService;
+
+@Service
+@Slf4j
+@RequiredArgsConstructor
+public class KafkaConsumer {
+
+    private final AccountService service;
+
+    @KafkaListener(
+            topics = "REGISTER_TOP",
+            containerFactory = "uuidUserRegisteredEventConcurrentKafkaListenerContainerFactory"
+    )
+    public void handleRegistration(UserRegisteredEvent event) {
+        log.info("Чтение из kafka события {}", event);
+        service.createAccount(event);
+    }
+}

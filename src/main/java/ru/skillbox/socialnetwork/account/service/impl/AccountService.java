@@ -5,8 +5,8 @@ import org.springframework.data.domain.Pageable;
 import ru.skillbox.socialnetwork.account.dto.AccountByFilterDto;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
 import ru.skillbox.socialnetwork.account.dto.AccountSearchDto;
+import ru.skillbox.socialnetwork.account.event.UserRegisteredEvent;
 import ru.skillbox.socialnetwork.account.model.Account;
-import ru.skillbox.socialnetwork.account.request.NewAccountRequest;
 
 import java.util.List;
 import java.util.UUID;
@@ -25,7 +25,7 @@ public interface AccountService {
 
     Page<Account> findAccountsByIds(List<String> ids, Pageable pageable);
 
-    Account createAccount(NewAccountRequest request);
+    Account createAccount(UserRegisteredEvent registeredEvent);
 
     Account update(UUID userId, AccountDto dto);
 

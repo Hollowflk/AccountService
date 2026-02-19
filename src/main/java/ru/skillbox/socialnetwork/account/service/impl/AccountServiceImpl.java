@@ -7,18 +7,17 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.skillbox.socialnetwork.account.dto.AccountByFilterDto;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
 import ru.skillbox.socialnetwork.account.dto.AccountSearchDto;
+import ru.skillbox.socialnetwork.account.event.UserRegisteredEvent;
 import ru.skillbox.socialnetwork.account.exception.AccountNotFoundException;
 import ru.skillbox.socialnetwork.account.kafka.KafkaProducer;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
 import ru.skillbox.socialnetwork.account.repository.AccountRepository;
-import ru.skillbox.socialnetwork.account.request.NewAccountRequest;
 import ru.skillbox.socialnetwork.account.specification.AccountSpecification;
 
 import java.text.MessageFormat;
@@ -91,19 +90,12 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     @Transactional
-    public Account createAccount(NewAccountRequest request) {
-        Account newAccount = mapper.toEntity(request);
-        newAccount.setId(UUID.randomUUID());
-        newAccount.setRegDate(LocalDateTime.now());
-        newAccount.setLastOnlineTime(LocalDateTime.now());
-        newAccount.setOnline(false);
-        newAccount.setBlocked(false);
-        newAccount.setDeleted(false);
-        newAccount.setCreatedOn(LocalDateTime.now());
-        newAccount.setUpdatedOn(LocalDateTime.now());
-        repository.save(newAccount);
+    public Account createAccount(UserRegisteredEvent registeredEvent) {
+        Account newAccount = mapper.toEntity(registeredEvent);
+        newAccount.setRegDate(registeredEvent.timeCreated());
         log.info("Новый аккаунт с id {} создан.", newAccount.getId());
         AccountDto dto = mapper.toDto(newAccount);
+        repository.save(newAccount);
         kafkaProducer.sendToKafka(dto);
         return newAccount;
     }

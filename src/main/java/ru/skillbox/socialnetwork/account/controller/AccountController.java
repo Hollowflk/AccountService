@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.*;
 import ru.skillbox.socialnetwork.account.dto.AccountByFilterDto;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
 import ru.skillbox.socialnetwork.account.dto.AccountSearchDto;
+import ru.skillbox.socialnetwork.account.event.UserRegisteredEvent;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
-import ru.skillbox.socialnetwork.account.request.NewAccountRequest;
 import ru.skillbox.socialnetwork.account.service.impl.AccountService;
 
 import java.util.List;
@@ -42,8 +42,8 @@ public class AccountController {
     }
 
     @PostMapping
-    public ResponseEntity<AccountDto> createAccount(@RequestBody NewAccountRequest request) {
-        Account newAccount = accountService.createAccount(request);
+    public ResponseEntity<AccountDto> createAccount(@RequestBody UserRegisteredEvent registeredEvent) {
+        Account newAccount = accountService.createAccount(registeredEvent);
         return ResponseEntity.ok(mapper.toDto(newAccount));
     }
 

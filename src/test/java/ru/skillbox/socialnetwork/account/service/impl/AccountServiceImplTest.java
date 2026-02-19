@@ -15,11 +15,12 @@ import org.springframework.data.jpa.domain.Specification;
 import ru.skillbox.socialnetwork.account.dto.AccountByFilterDto;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
 import ru.skillbox.socialnetwork.account.dto.AccountSearchDto;
+import ru.skillbox.socialnetwork.account.event.UserRegisteredEvent;
 import ru.skillbox.socialnetwork.account.exception.AccountNotFoundException;
+import ru.skillbox.socialnetwork.account.kafka.KafkaProducer;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
 import ru.skillbox.socialnetwork.account.repository.AccountRepository;
-import ru.skillbox.socialnetwork.account.request.NewAccountRequest;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -38,6 +39,9 @@ class AccountServiceImplTest {
 
     @Mock
     private AccountMapper mapper;
+
+    @Mock
+    private KafkaProducer kafkaProducer;
 
     @InjectMocks
     private AccountServiceImpl service;
@@ -184,29 +188,29 @@ class AccountServiceImplTest {
     @Test
     @DisplayName("Создание аккаунта")
     void createAccount() {
-        NewAccountRequest request = new NewAccountRequest();
+        UUID userID = UUID.randomUUID();
+        UserRegisteredEvent registeredEvent = new UserRegisteredEvent(userID, "Some@mail.ru", "Ivan", "Ivanov", LocalDateTime.now());
         Account account = new Account();
-        account.setEmail("Some@mail.ru");
-        account.setPhone("89993334455");
-        account.setCity("Moscow");
-        account.setCountry("Russia");
-        account.setFirstName("Ivan");
-        account.setLastName("Ivanov");
-        account.setBirthDate(LocalDate.of(2000, 1, 5));
+        account.setId(registeredEvent.userID());
+        account.setEmail(registeredEvent.email());
+        account.setFirstName(registeredEvent.firstName());
+        account.setLastName(registeredEvent.lastName());
+        account.setCreatedOn(registeredEvent.timeCreated());
 
-        when(mapper.toEntity(request)).thenReturn(account);
+        when(mapper.toEntity(registeredEvent)).thenReturn(account);
         when(repository.save(any(Account.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        Account result = service.createAccount(request);
+        Account result = service.createAccount(registeredEvent);
 
         ArgumentCaptor<Account> accountCaptor = ArgumentCaptor.forClass(Account.class);
         verify(repository).save(accountCaptor.capture());
         Account savedAccount = accountCaptor.getValue();
 
         assertNotNull(savedAccount.getId());
-        assertFalse(savedAccount.isOnline());
-        assertNotNull(savedAccount.getRegDate());
         assertEquals("Some@mail.ru", savedAccount.getEmail());
+        assertEquals("Ivan", result.getFirstName());
+        assertEquals("Ivanov", result.getLastName());
+        assertNotNull(savedAccount.getRegDate());
         assertEquals(savedAccount, result);
     }
 
