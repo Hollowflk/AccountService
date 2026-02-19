@@ -29,7 +29,7 @@ public class JwtService {
         return Jwts.parser().verifyWith(key).build()
                 .parseSignedClaims(token)
                 .getPayload()
-                .getSubject();
+                .get("id", String.class);
     }
 
     public boolean validateJwtToken(String token) {

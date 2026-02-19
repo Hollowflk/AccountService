@@ -7,12 +7,14 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.skillbox.socialnetwork.account.dto.AccountByFilterDto;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
 import ru.skillbox.socialnetwork.account.dto.AccountSearchDto;
 import ru.skillbox.socialnetwork.account.exception.AccountNotFoundException;
+import ru.skillbox.socialnetwork.account.kafka.KafkaProducer;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
 import ru.skillbox.socialnetwork.account.repository.AccountRepository;
@@ -31,6 +33,7 @@ public class AccountServiceImpl implements AccountService {
 
     private final AccountRepository repository;
     private final AccountMapper mapper;
+    private final KafkaProducer kafkaProducer;
 
     @Override
     public Page<AccountDto> findAll(Pageable pageable) {
@@ -100,6 +103,8 @@ public class AccountServiceImpl implements AccountService {
         newAccount.setUpdatedOn(LocalDateTime.now());
         repository.save(newAccount);
         log.info("Новый аккаунт с id {} создан.", newAccount.getId());
+        AccountDto dto = mapper.toDto(newAccount);
+        kafkaProducer.sendToKafka(dto);
         return newAccount;
     }
 
@@ -122,6 +127,8 @@ public class AccountServiceImpl implements AccountService {
 
         repository.save(updatedAccount);
         log.info("Аккаунт с id: {} обновлен.", userId);
+        AccountDto accountDto = mapper.toDto(updatedAccount);
+        kafkaProducer.sendToKafka(accountDto);
         return updatedAccount;
     }
 
@@ -134,6 +141,8 @@ public class AccountServiceImpl implements AccountService {
         account.setBlocked(true);
         repository.save(account);
         log.info("Аккаунт с id {} заблокирован.", accountId);
+        AccountDto dto = mapper.toDto(account);
+        kafkaProducer.sendToKafka(dto);
     }
 
     @Override
@@ -144,6 +153,8 @@ public class AccountServiceImpl implements AccountService {
         );
         repository.delete(account);
         log.info("Аккаунт с id: {} удалён.", accountId);
+        AccountDto dto = mapper.toDto(account);
+        kafkaProducer.sendToKafka(dto);
     }
 
     private Specification<Account> createSpecification(AccountSearchDto searchDto) {
