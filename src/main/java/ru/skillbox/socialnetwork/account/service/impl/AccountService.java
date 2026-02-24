@@ -6,7 +6,6 @@ import ru.skillbox.socialnetwork.account.dto.AccountByFilterDto;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
 import ru.skillbox.socialnetwork.account.dto.AccountSearchDto;
 import ru.skillbox.socialnetwork.account.event.UserRegisteredEvent;
-import ru.skillbox.socialnetwork.account.model.Account;
 
 import java.util.List;
 import java.util.UUID;
@@ -17,17 +16,17 @@ public interface AccountService {
 
     Page<AccountDto> findByFilter(AccountByFilterDto filterDto);
 
-    Account getAccount(UUID id);
+    AccountDto getAccount(UUID id);
 
     Page<AccountDto> search(AccountSearchDto searchDto, Pageable pageable);
 
     List<AccountDto> find(List<String> accountsIds);
 
-    Page<Account> findAccountsByIds(List<String> ids, Pageable pageable);
+    Page<AccountDto> findAccountsByIds(List<String> ids, Pageable pageable);
 
-    Account createAccount(UserRegisteredEvent registeredEvent);
+    AccountDto createAccount(UserRegisteredEvent registeredEvent);
 
-    Account update(UUID userId, AccountDto dto);
+    AccountDto update(UUID userId, AccountDto dto);
 
     void block(UUID accountId);
 

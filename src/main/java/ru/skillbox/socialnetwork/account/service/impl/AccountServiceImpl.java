@@ -53,11 +53,12 @@ public class AccountServiceImpl implements AccountService {
 
 
     @Override
-    public Account getAccount(UUID id) {
+    public AccountDto getAccount(UUID id) {
         log.info("Поиск аккаунта с id {}", id);
-        return repository.findById(id).orElseThrow(
+        Account account = repository.findById(id).orElseThrow(
                 () -> new AccountNotFoundException(MessageFormat.format("Аккаунт с таким id {0} не найден.", id))
         );
+        return mapper.toDto(account);
     }
 
     @Override
@@ -79,30 +80,33 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public Page<Account> findAccountsByIds(List<String> ids, Pageable pageable) {
+    public Page<AccountDto> findAccountsByIds(List<String> ids, Pageable pageable) {
         log.info("Поиск аккаунтов по id {}.", ids);
         List<UUID> uuids = ids.stream()
                 .map(UUID::fromString)
                 .toList();
-        List<Account> accounts = repository.findAllById(uuids);
+        List<AccountDto> accounts = repository.findAllById(uuids)
+                .stream()
+                .map(mapper::toDto)
+                .toList();
         return new PageImpl<>(accounts, pageable, accounts.size());
     }
 
     @Override
     @Transactional
-    public Account createAccount(UserRegisteredEvent registeredEvent) {
+    public AccountDto createAccount(UserRegisteredEvent registeredEvent) {
         Account newAccount = mapper.toEntity(registeredEvent);
         newAccount.setRegDate(registeredEvent.timeCreated());
         log.info("Новый аккаунт с id {} создан.", newAccount.getId());
         AccountDto dto = mapper.toDto(newAccount);
         repository.save(newAccount);
         kafkaProducer.sendToKafka(dto);
-        return newAccount;
+        return mapper.toDto(newAccount);
     }
 
     @Override
     @Transactional
-    public Account update(UUID userId, AccountDto dto) {
+    public AccountDto update(UUID userId, AccountDto dto) {
         Account updatedAccount = repository.findById(userId)
                 .orElseThrow(() -> new AccountNotFoundException("Аккаунт не найден."));
 
@@ -121,7 +125,7 @@ public class AccountServiceImpl implements AccountService {
         log.info("Аккаунт с id: {} обновлен.", userId);
         AccountDto accountDto = mapper.toDto(updatedAccount);
         kafkaProducer.sendToKafka(accountDto);
-        return updatedAccount;
+        return mapper.toDto(updatedAccount);
     }
 
     @Override

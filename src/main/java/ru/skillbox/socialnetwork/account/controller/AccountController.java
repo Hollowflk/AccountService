@@ -11,7 +11,6 @@ import ru.skillbox.socialnetwork.account.dto.AccountDto;
 import ru.skillbox.socialnetwork.account.dto.AccountSearchDto;
 import ru.skillbox.socialnetwork.account.event.UserRegisteredEvent;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
-import ru.skillbox.socialnetwork.account.model.Account;
 import ru.skillbox.socialnetwork.account.service.impl.AccountService;
 
 import java.util.List;
@@ -27,12 +26,12 @@ public class AccountController {
 
     @GetMapping("/me")
     public ResponseEntity<AccountDto> getMe(@AuthenticationPrincipal UUID userId) {
-        return ResponseEntity.ok(mapper.toDto(accountService.getAccount(userId)));
+        return ResponseEntity.ok(accountService.getAccount(userId));
     }
 
     @PutMapping("/me")
     public ResponseEntity<AccountDto> updateMe(@AuthenticationPrincipal UUID userId, @RequestBody AccountDto accountDto) {
-        return ResponseEntity.ok(mapper.toDto(accountService.update(userId, accountDto)));
+        return ResponseEntity.ok(accountService.update(userId, accountDto));
     }
 
     @DeleteMapping("/me")
@@ -43,8 +42,7 @@ public class AccountController {
 
     @PostMapping
     public ResponseEntity<AccountDto> createAccount(@RequestBody UserRegisteredEvent registeredEvent) {
-        Account newAccount = accountService.createAccount(registeredEvent);
-        return ResponseEntity.ok(mapper.toDto(newAccount));
+        return ResponseEntity.ok(accountService.createAccount(registeredEvent));
     }
 
     @GetMapping
@@ -59,8 +57,7 @@ public class AccountController {
 
     @GetMapping("/{id}")
     public ResponseEntity<AccountDto> getAccountById(@PathVariable("id") UUID accountId) {
-        Account account = accountService.getAccount(accountId);
-        return ResponseEntity.ok(mapper.toDto(account));
+        return ResponseEntity.ok(accountService.getAccount(accountId));
     }
 
     @GetMapping("/search")
@@ -75,7 +72,7 @@ public class AccountController {
 
     @GetMapping("/accountIds")
     public Page<AccountDto> getAccountsIds(@RequestParam("ids") List<String> ids, Pageable pageable) {
-        return accountService.findAccountsByIds(ids, pageable).map(mapper::toDto);
+        return accountService.findAccountsByIds(ids, pageable);
     }
 
     @PutMapping("/block/{id}")

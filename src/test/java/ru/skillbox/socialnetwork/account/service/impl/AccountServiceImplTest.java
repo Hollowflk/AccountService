@@ -100,12 +100,16 @@ class AccountServiceImplTest {
     @DisplayName("Поиск аккаунта, если он существует")
     void getAccount_if_exist() {
         UUID id = UUID.randomUUID();
-        Account expectedAccount = new Account();
-        expectedAccount.setId(id);
+        Account account = new Account();
+        account.setId(id);
 
-        when(repository.findById(id)).thenReturn(Optional.of(expectedAccount));
+        AccountDto dto = new AccountDto();
+        dto.setId(account.getId());
 
-        Account result = service.getAccount(id);
+        when(repository.findById(id)).thenReturn(Optional.of(account));
+        when(mapper.toDto(any(Account.class))).thenReturn(dto);
+
+        AccountDto result = service.getAccount(id);
 
         assertNotNull(result);
         assertEquals(id, result.getId());
@@ -174,9 +178,16 @@ class AccountServiceImplTest {
         Account account2 = new Account();
         account2.setId(UUID.fromString(id2));
 
-        when(repository.findAllById(uuids)).thenReturn(List.of(account1, account2));
+        AccountDto accountDto1 = new AccountDto();
+        accountDto1.setId(account1.getId());
+        AccountDto accountDto2 = new AccountDto();
+        accountDto2.setId(account2.getId());
 
-        Page<Account> result = service.findAccountsByIds(ids, pageable);
+        when(repository.findAllById(uuids)).thenReturn(List.of(account1, account2));
+        when(mapper.toDto(account1)).thenReturn(accountDto1);
+        when(mapper.toDto(account2)).thenReturn(accountDto2);
+
+        Page<AccountDto> result = service.findAccountsByIds(ids, pageable);
 
         verify(repository).findAllById(uuids);
         assertNotNull(result);
@@ -190,17 +201,26 @@ class AccountServiceImplTest {
     void createAccount() {
         UUID userID = UUID.randomUUID();
         UserRegisteredEvent registeredEvent = new UserRegisteredEvent(userID, "Some@mail.ru", "Ivan", "Ivanov", LocalDateTime.now());
+
         Account account = new Account();
-        account.setId(registeredEvent.userID());
+        account.setId(registeredEvent.userId());
         account.setEmail(registeredEvent.email());
         account.setFirstName(registeredEvent.firstName());
         account.setLastName(registeredEvent.lastName());
         account.setCreatedOn(registeredEvent.timeCreated());
 
+        AccountDto dto  = new AccountDto();
+        dto.setId(account.getId());
+        dto.setEmail(account.getEmail());
+        dto.setFirstName(account.getFirstName());
+        dto.setLastName(account.getLastName());
+        dto.setCreatedOn(account.getCreatedOn());
+
         when(mapper.toEntity(registeredEvent)).thenReturn(account);
+        when(mapper.toDto(any(Account.class))).thenReturn(dto);
         when(repository.save(any(Account.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        Account result = service.createAccount(registeredEvent);
+        AccountDto result = service.createAccount(registeredEvent);
 
         ArgumentCaptor<Account> accountCaptor = ArgumentCaptor.forClass(Account.class);
         verify(repository).save(accountCaptor.capture());
@@ -211,7 +231,7 @@ class AccountServiceImplTest {
         assertEquals("Ivan", result.getFirstName());
         assertEquals("Ivanov", result.getLastName());
         assertNotNull(savedAccount.getRegDate());
-        assertEquals(savedAccount, result);
+        assertEquals(dto, result);
     }
 
     @Test
@@ -332,15 +352,14 @@ class AccountServiceImplTest {
         dto.setEmojiStatus("someEmoji");
 
         when(repository.findById(userId)).thenReturn(Optional.of(account));
+        when(mapper.toDto(account)).thenReturn(dto);
         when(repository.save(any(Account.class))).thenAnswer(invocationOnMock -> invocationOnMock.getArgument(0));
 
-        Account result = service.update(userId, dto);
+        AccountDto result = service.update(userId, dto);
 
         assertNotNull(result);
         assertEquals(dto.getFirstName(), result.getFirstName());
         assertEquals(dto.getEmail(), result.getEmail());
-
-
     }
 
     @Test
