@@ -11,7 +11,7 @@ spring:
     default-schema: public
     change-log: classpath:db/changelog_init.xml
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${BOOTSTRAP_KAFKA}
 
 token:
   signing:

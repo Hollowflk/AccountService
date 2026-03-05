@@ -121,7 +121,6 @@ public class AccountServiceImpl implements AccountService {
         updatedAccount.setUpdatedOn(LocalDateTime.now());
         updatedAccount.setEmojiStatus(dto.getEmojiStatus());
 
-        repository.save(updatedAccount);
         log.info("Аккаунт с id: {} обновлен.", userId);
         AccountDto accountDto = mapper.toDto(updatedAccount);
         kafkaProducer.sendToKafka(accountDto);
@@ -135,7 +134,6 @@ public class AccountServiceImpl implements AccountService {
                 () -> new AccountNotFoundException(MessageFormat.format("Аккаунт с таким id {0} не найден.", accountId))
         );
         account.setBlocked(true);
-        repository.save(account);
         log.info("Аккаунт с id {} заблокирован.", accountId);
         AccountDto dto = mapper.toDto(account);
         kafkaProducer.sendToKafka(dto);

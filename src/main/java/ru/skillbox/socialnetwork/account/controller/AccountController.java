@@ -3,7 +3,6 @@ package ru.skillbox.socialnetwork.account.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ru.skillbox.socialnetwork.account.dto.AccountByFilterDto;
@@ -25,24 +24,23 @@ public class AccountController {
     private final AccountMapper mapper;
 
     @GetMapping("/me")
-    public ResponseEntity<AccountDto> getMe(@AuthenticationPrincipal UUID userId) {
-        return ResponseEntity.ok(accountService.getAccount(userId));
+    public AccountDto getMe(@AuthenticationPrincipal UUID userId) {
+        return accountService.getAccount(userId);
     }
 
     @PutMapping("/me")
-    public ResponseEntity<AccountDto> updateMe(@AuthenticationPrincipal UUID userId, @RequestBody AccountDto accountDto) {
-        return ResponseEntity.ok(accountService.update(userId, accountDto));
+    public AccountDto updateMe(@AuthenticationPrincipal UUID userId, @RequestBody AccountDto accountDto) {
+        return accountService.update(userId, accountDto);
     }
 
     @DeleteMapping("/me")
-    public ResponseEntity<Void> deleteMe(@AuthenticationPrincipal UUID userId) {
+    public void deleteMe(@AuthenticationPrincipal UUID userId) {
         accountService.delete(userId);
-        return ResponseEntity.noContent().build();
     }
 
     @PostMapping
-    public ResponseEntity<AccountDto> createAccount(@RequestBody UserRegisteredEvent registeredEvent) {
-        return ResponseEntity.ok(accountService.createAccount(registeredEvent));
+    public AccountDto createAccount(@RequestBody UserRegisteredEvent registeredEvent) {
+        return accountService.createAccount(registeredEvent);
     }
 
     @GetMapping
@@ -56,8 +54,8 @@ public class AccountController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<AccountDto> getAccountById(@PathVariable("id") UUID accountId) {
-        return ResponseEntity.ok(accountService.getAccount(accountId));
+    public AccountDto getAccountById(@PathVariable("id") UUID accountId) {
+        return accountService.getAccount(accountId);
     }
 
     @GetMapping("/search")
@@ -66,8 +64,8 @@ public class AccountController {
     }
 
     @PostMapping("/find")
-    public ResponseEntity<List<AccountDto>> find(@RequestBody List<String> accountsIds) {
-        return ResponseEntity.ok(accountService.find(accountsIds));
+    public List<AccountDto> find(@RequestBody List<String> accountsIds) {
+        return accountService.find(accountsIds);
     }
 
     @GetMapping("/accountIds")
@@ -76,14 +74,12 @@ public class AccountController {
     }
 
     @PutMapping("/block/{id}")
-    public ResponseEntity<Void> blockAccount(@PathVariable("id") UUID accountId) {
+    public void blockAccount(@PathVariable("id") UUID accountId) {
         accountService.block(accountId);
-        return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("block/{id}")
-    public ResponseEntity<Void> deleteAccount(@PathVariable("id") UUID accountId) {
+    public void deleteAccount(@PathVariable("id") UUID accountId) {
         accountService.delete(accountId);
-        return ResponseEntity.noContent().build();
     }
 }

@@ -16,13 +16,13 @@ import java.nio.charset.StandardCharsets;
 public class JwtService {
 
     @Value("${token.signing.secret}")
-    private String token;
+    private String secret;
 
     private SecretKey key;
 
     @PostConstruct
     public void init() {
-        this.key = Keys.hmacShaKeyFor(token.getBytes(StandardCharsets.UTF_8));
+        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
     public String getUserIdFromToken(String token) {
