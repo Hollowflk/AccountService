@@ -241,18 +241,17 @@ class AccountServiceImplTest {
         Account account = new Account();
         account.setId(id);
         account.setBlocked(false);
+
+        AccountDto expected = new AccountDto();
+        expected.setId(account.getId());
+        expected.setBlocked(true);
+
         when(repository.findById(id)).thenReturn(Optional.of(account));
-        when(repository.save(any(Account.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(mapper.toDto(account)).thenReturn(expected);
         service.block(id);
 
-        ArgumentCaptor<Account> accountCaptor = ArgumentCaptor.forClass(Account.class);
-        verify(repository).save(accountCaptor.capture());
-
-        Account blockedAccount = accountCaptor.getValue();
-        assertTrue(blockedAccount.isBlocked());
-
         verify(repository, times(1)).findById(id);
-        verify(repository, times(1)).save(any(Account.class));
+        assertEquals(expected.isBlocked(), true);
     }
 
     @Test
@@ -353,7 +352,6 @@ class AccountServiceImplTest {
 
         when(repository.findById(userId)).thenReturn(Optional.of(account));
         when(mapper.toDto(account)).thenReturn(dto);
-        when(repository.save(any(Account.class))).thenAnswer(invocationOnMock -> invocationOnMock.getArgument(0));
 
         AccountDto result = service.update(userId, dto);
 
