@@ -84,10 +84,10 @@
       - echo "Deploying to $SERVER_HOST..."
       - ssh $SERVER_USER@$SERVER_HOST -p ${SERVER_PORT:-22} "
         echo '$DOCKER_HUB_TOKEN' | docker login -u '$DOCKER_HUB_USERNAME' --password-stdin &&
-        docker stop имя-контейнера || true &&
-        docker rm имя-контейнера || true &&
+        docker stop account-service || true &&
+        docker rm account-service || true &&
         docker pull $DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA &&
-        docker run -d --name имя-контейнера
+        docker run -d --name account-service
         --restart unless-stopped
         --network host
         -e DB_URL='$DB_URL'
