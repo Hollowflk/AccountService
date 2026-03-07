@@ -1,3 +1,6 @@
+server:
+  port: 8089
+
 spring:
   application:
     name: microservice_account
@@ -15,5 +18,5 @@ spring:
 
 token:
   signing:
-    secret: FDhLzRIqQYL5EKxXtukClCcNwxYPNAqXmU4zpbDtYpQ
+    secret: ${JWT_SECRET}
     expiration: 3600000

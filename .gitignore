@@ -38,3 +38,4 @@ mvnw
 mvnw.cmd
 .env
 src/main/java/ru/skillbox/socialnetwork/account/kafka/docker-compose.yml
+*.log
