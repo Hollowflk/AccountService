@@ -82,7 +82,8 @@ deploy-job:
     - ssh-keyscan -H $SERVER_HOST >> ~/.ssh/known_hosts
   script:
     - echo "Deploying to $SERVER_HOST..."
-    - ssh $SERVER_USER@$SERVER_HOST -p ${SERVER_PORT:-22} "
+    - |
+      ssh $SERVER_USER@$SERVER_HOST -p ${SERVER_PORT:-22} "
       echo '$DOCKER_HUB_TOKEN' | docker login -u '$DOCKER_HUB_USERNAME' --password-stdin &&
       docker stop account-service || true &&
       docker rm account-service || true &&
@@ -95,9 +96,6 @@ deploy-job:
       -e DB_PASSWORD='$DB_PASSWORD'
       -e JWT_SECRET='$JWT_SECRET'
       -e BOOTSTRAP_KAFKA='$BOOTSTRAP_KAFKA'
-      
-      # добавьте свои переменные здесь
-      
       $DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA &&
       docker images $DOCKER_IMAGE --format' {{.CreatedAt}}|{{.ID}}'| sort -r | cut -d'|' -f2 | tail -n +2| xargs -r docker rmi
       "
