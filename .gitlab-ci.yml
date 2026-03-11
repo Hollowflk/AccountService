@@ -88,10 +88,11 @@ deploy-job:
       docker stop account-service || true &&
       docker rm account-service || true &&
       docker pull $DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA &&
+      docker network inspect social-network-net >/dev/null 2>&1 || docker network create social-network-net &&
       docker run -d \
       --name account-service \
       --restart unless-stopped \
-      --network host \
+      --network social-network-net \
       -e DB_URL='$DB_URL' \
       -e DB_USERNAME='$DB_USERNAME' \
       -e DB_PASSWORD='$DB_PASSWORD' \
