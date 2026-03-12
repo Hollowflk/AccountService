@@ -1,15 +1,17 @@
 package ru.skillbox.socialnetwork.account.dto;
 
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+@AllArgsConstructor
+@NoArgsConstructor
 @Getter
 @Setter
+@Builder
 @ToString
 public class AccountDto {
 
@@ -37,10 +39,13 @@ public class AccountDto {
 
     private LocalDateTime lastOnlineTime;
 
+    @JsonProperty("isOnline")
     private boolean isOnline;
 
+    @JsonProperty("isBlocked")
     private boolean isBlocked;
 
+    @JsonProperty("isDeleted")
     private boolean isDeleted;
 
     private String photoName;

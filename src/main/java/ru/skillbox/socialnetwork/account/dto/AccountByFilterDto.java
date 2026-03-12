@@ -1,10 +1,12 @@
 package ru.skillbox.socialnetwork.account.dto;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
+@AllArgsConstructor
+@NoArgsConstructor
 @Getter
 @Setter
+@Builder
 public class AccountByFilterDto {
 
     private AccountSearchDto accountSearchDto;

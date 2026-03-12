@@ -1,14 +1,17 @@
 package ru.skillbox.socialnetwork.account.dto;
 
-import lombok.Getter;
-import lombok.Setter;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.*;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+@AllArgsConstructor
+@NoArgsConstructor
 @Getter
 @Setter
+@Builder
 public class AccountSearchDto {
 
     private List<UUID> ids;
@@ -19,7 +22,11 @@ public class AccountSearchDto {
     private LocalDate birthDateTo;
     private String city;
     private String country;
+
+    @JsonProperty("isBlocked")
     private boolean isBlocked;
+
+    @JsonProperty("isDeleted")
     private boolean isDeleted;
     private int ageTo;
     private int ageFrom;
