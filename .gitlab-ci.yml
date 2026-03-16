@@ -93,7 +93,7 @@ deploy-job:
       --name account-service \
       --restart unless-stopped \
       --network social-network-net \
-      - p 8089:8089 \
+      -p 8089:8089 \
       -e DB_URL='$DB_URL' \
       -e DB_USERNAME='$DB_USERNAME' \
       -e DB_PASSWORD='$DB_PASSWORD' \
