@@ -1,44 +1,40 @@
 package ru.skillbox.socialnetwork.account.security;
 
-import io.jsonwebtoken.JwtException;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
-import jakarta.annotation.PostConstruct;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
-import javax.crypto.SecretKey;
-import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.UUID;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class JwtService {
 
-    @Value("${token.signing.secret}")
-    private String secret;
+    @Value("${token.valid-url}")
+    private String tokenValidUrl;
 
-    private SecretKey key;
+    private final RestTemplate restTemplate;
 
-    @PostConstruct
-    public void init() {
-        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
-    }
-
-    public String getUserIdFromToken(String token) {
-        return Jwts.parser().verifyWith(key).build()
-                .parseSignedClaims(token)
-                .getPayload()
-                .get("id", String.class);
+    public UUID getUserIdFromToken(String token) {
+        String[] parts = token.split("\\.");
+        Base64.Decoder decoder = Base64.getUrlDecoder();
+        String payload = new String(decoder.decode(parts[1]));
+        JsonObject json = JsonParser.parseString(payload).getAsJsonObject();
+        String id = json.get("userId").getAsString();
+        id = id.replace("\"", "");
+        return UUID.fromString(id);
     }
 
     public boolean validateJwtToken(String token) {
-        try {
-            Jwts.parser().verifyWith(key).build().parseSignedClaims(token);
-            return true;
-        } catch (JwtException e) {
-            log.error("Ошибка валидации jwt, ошибка: {}", e.getMessage());
-            return false;
-        }
+        String url = tokenValidUrl + "?token=" + token;
+        ResponseEntity<Boolean> isValid = restTemplate.getForEntity(url, Boolean.class);
+        return Boolean.TRUE.equals(isValid.getBody());
     }
 }

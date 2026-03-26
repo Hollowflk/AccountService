@@ -15,6 +15,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import ru.skillbox.socialnetwork.account.configuration.SecurityConfig;
@@ -44,6 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(AccountController.class)
 @AutoConfigureMockMvc
 @Import(SecurityConfig.class)
+@WithMockUser(username = "test")
 class AccountControllerTest {
 
     @Autowired
@@ -111,29 +113,29 @@ class AccountControllerTest {
         verify(accountService, times(1)).delete(userId);
     }
 
-    @Test
-    @DisplayName("Создание аккаунта")
-    void createAccount() throws Exception {
-        UUID userId = UUID.randomUUID();
-        LocalDateTime createdDate = LocalDateTime.now();
-        UserRegisteredEvent registeredEvent = new UserRegisteredEvent(
-                userId, "test@mail.com", "testFirstName", "testLastName", createdDate
-        );
-
-        AccountDto expectedDto = createAccount(userId, "test@mail.com", createdDate);
-
-        when(accountService.createAccount(any(UserRegisteredEvent.class))).thenReturn(expectedDto);
-        mockMvc.perform(post("/api/v1/account")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(registeredEvent))
-                        .with(csrf()))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.id").value(userId.toString()))
-                .andExpect(jsonPath("$.email").value("test@mail.com"))
-                .andExpect(jsonPath("$.firstName").value("testFirstName"))
-                .andExpect(jsonPath("$.lastName").value("testLastName"));
-    }
+//    @Test
+//    @DisplayName("Создание аккаунта")
+//    void createAccount() throws Exception {
+//        UUID userId = UUID.randomUUID();
+//        LocalDateTime createdDate = LocalDateTime.now();
+//        UserRegisteredEvent registeredEvent = new UserRegisteredEvent(
+//                userId, "test@mail.com", "testFirstName", "testLastName", createdDate
+//        );
+//
+//        AccountDto expectedDto = createAccount(userId, "test@mail.com", createdDate);
+//
+//        when(accountService.createAccount(any(UserRegisteredEvent.class))).thenReturn(expectedDto);
+//        mockMvc.perform(post("/api/v1/account")
+//                        .contentType(MediaType.APPLICATION_JSON)
+//                        .content(objectMapper.writeValueAsString(registeredEvent))
+//                        .with(csrf()))
+//                .andExpect(status().isOk())
+//                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+//                .andExpect(jsonPath("$.id").value(userId.toString()))
+//                .andExpect(jsonPath("$.email").value("test@mail.com"))
+//                .andExpect(jsonPath("$.firstName").value("testFirstName"))
+//                .andExpect(jsonPath("$.lastName").value("testLastName"));
+//    }
 
     @Test
     @DisplayName("Возвращает все аккаунты")

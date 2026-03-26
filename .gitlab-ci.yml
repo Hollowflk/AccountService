@@ -93,18 +93,22 @@ deploy-job:
       --name account-service \
       --restart unless-stopped \
       --network social-network-net \
+      --log-opt max-size=50m \
+      --log-opt max-file=3 \
+      --log-opt compress=true \
       -p 8089:8089 \
       -e DB_URL='$DB_URL' \
       -e DB_USERNAME='$DB_USERNAME' \
       -e DB_PASSWORD='$DB_PASSWORD' \
-      -e JWT_SECRET='$JWT_SECRET' \
       -e BOOTSTRAP_KAFKA='$BOOTSTRAP_KAFKA' \
+      -e EUREKA_URL='$EUREKA_URL' \
+      -e AUTH_VALID_URL='AUTH_VALID_URL'
       $DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA &&
       docker images $DOCKER_IMAGE --format' {{.CreatedAt}}|{{.ID}}'| sort -r | cut -d'|' -f2 | tail -n +2| xargs -r docker rmi
       "
   environment:
     name: production
-    url: http://$SERVER_HOST:8089  # укажите свой порт
+    url: http://$SERVER_HOST:8089
   only:
     - master
   when: manual

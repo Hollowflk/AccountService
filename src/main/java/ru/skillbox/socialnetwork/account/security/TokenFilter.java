@@ -34,13 +34,13 @@ public class TokenFilter extends OncePerRequestFilter {
             }
 
             if (jwtService.validateJwtToken(jwt)) {
-                UUID userId = UUID.fromString(jwtService.getUserIdFromToken(jwt));
+                UUID userId = jwtService.getUserIdFromToken(jwt);
                 UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(userId, null, List.of());
                 authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authenticationToken);
             }
         } catch (Exception e) {
-            log.error("Не удалось настроить аутентификацию: {}", e.getMessage());
+            log.error("Не удалось выполнить аутентификацию.");
         }
         filterChain.doFilter(request, response);
     }
