@@ -22,7 +22,7 @@ token:
 eureka:
   client:
     service-url:
-      defaultZone: http://${EUREKA_URL}:8761/eureka/
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
     registry-fetch-interval-seconds: 5
   instance:
     prefer-ip-address: false
