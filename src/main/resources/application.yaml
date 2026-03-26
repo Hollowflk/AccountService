@@ -17,14 +17,12 @@ spring:
     bootstrap-servers: ${BOOTSTRAP_KAFKA}
 
 token:
-  signing:
-    secret: ${JWT_SECRET}
-    expiration: 3600000
+  valid-url: ${AUTH_VALID_URL}
 
 eureka:
   client:
     service-url:
-      defaultZone: http://eureka-server:8761/eureka/
+      defaultZone: http://${EUREKA_URL}:8761/eureka/
     registry-fetch-interval-seconds: 5
   instance:
     prefer-ip-address: false

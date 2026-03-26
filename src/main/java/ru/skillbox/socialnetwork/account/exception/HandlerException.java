@@ -14,7 +14,7 @@ public class HandlerException {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     @ExceptionHandler(AccountNotFoundException.class)
     public ErrorResponse handlerAccountNotFoundException(AccountNotFoundException ex) {
-        log.info(ex.getMessage());
+        log.error(ex.getMessage());
         return new ErrorResponse("404", ex.getMessage());
     }
 }

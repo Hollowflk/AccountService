@@ -15,7 +15,7 @@ public class KafkaConsumer {
     private final AccountService service;
 
     @KafkaListener(
-            topics = "REGISTER_TOP",
+            topics = "user.registered",
             containerFactory = "uuidUserRegisteredEventConcurrentKafkaListenerContainerFactory"
     )
     public void handleRegistration(UserRegisteredEvent event) {
