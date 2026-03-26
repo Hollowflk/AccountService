@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record UserRegisteredEvent(
-        UUID userId,
+        UUID userID,
         String email,
         String firstName,
         String lastName,

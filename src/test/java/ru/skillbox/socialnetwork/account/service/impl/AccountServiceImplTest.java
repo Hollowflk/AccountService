@@ -203,7 +203,7 @@ class AccountServiceImplTest {
         UserRegisteredEvent registeredEvent = new UserRegisteredEvent(userID, "Some@mail.ru", "Ivan", "Ivanov", LocalDateTime.now());
 
         Account account = new Account();
-        account.setId(registeredEvent.userId());
+        account.setId(registeredEvent.userID());
         account.setEmail(registeredEvent.email());
         account.setFirstName(registeredEvent.firstName());
         account.setLastName(registeredEvent.lastName());

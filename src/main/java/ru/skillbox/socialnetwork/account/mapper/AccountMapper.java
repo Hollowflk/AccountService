@@ -15,7 +15,7 @@ public interface AccountMapper {
     Account toEntity(AccountDto dto);
 
     @Mappings({
-            @Mapping(source = "userId", target = "id"),
+            @Mapping(source = "userID", target = "id"),
             @Mapping(source = "timeCreated", target = "createdOn")
     })
     Account toEntity(UserRegisteredEvent registeredEvent);
