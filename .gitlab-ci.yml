@@ -102,7 +102,7 @@ deploy-job:
       -e DB_PASSWORD='$DB_PASSWORD' \
       -e BOOTSTRAP_KAFKA='$BOOTSTRAP_KAFKA' \
       -e EUREKA_URL='$EUREKA_URL' \
-      -e AUTH_VALID_URL='AUTH_VALID_URL'
+      -e AUTH_VALID_URL='$AUTH_VALID_URL' \
       $DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA &&
       docker images $DOCKER_IMAGE --format' {{.CreatedAt}}|{{.ID}}'| sort -r | cut -d'|' -f2 | tail -n +2| xargs -r docker rmi
       "
