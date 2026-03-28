@@ -24,6 +24,7 @@ import ru.skillbox.socialnetwork.account.dto.AccountDto;
 import ru.skillbox.socialnetwork.account.dto.AccountSearchDto;
 import ru.skillbox.socialnetwork.account.entryPoints.JwtAuthenticationEntryPoint;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
+import ru.skillbox.socialnetwork.account.request.AccountUpdateRequest;
 import ru.skillbox.socialnetwork.account.security.JwtService;
 import ru.skillbox.socialnetwork.account.service.impl.AccountService;
 
@@ -89,7 +90,7 @@ class AccountControllerTest {
         AccountDto expectedDto = createAccount(dto.getId(), dto.getEmail(), dto.getCreatedOn());
         expectedDto.setFirstName("updateName");
 
-        when(accountService.update(any(), any(AccountDto.class))).thenReturn(expectedDto);
+        when(accountService.update(any(), any(AccountUpdateRequest.class))).thenReturn(expectedDto);
         var auth = new UsernamePasswordAuthenticationToken(userId, null, Collections.emptyList());
 
         mockMvc.perform(put("/api/v1/account/me")

@@ -21,6 +21,7 @@ import ru.skillbox.socialnetwork.account.kafka.KafkaProducer;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
 import ru.skillbox.socialnetwork.account.repository.AccountRepository;
+import ru.skillbox.socialnetwork.account.request.AccountUpdateRequest;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -209,7 +210,7 @@ class AccountServiceImplTest {
         account.setLastName(registeredEvent.lastName());
         account.setCreatedOn(registeredEvent.timeCreated());
 
-        AccountDto dto  = new AccountDto();
+        AccountDto dto = new AccountDto();
         dto.setId(account.getId());
         dto.setEmail(account.getEmail());
         dto.setFirstName(account.getFirstName());
@@ -323,7 +324,7 @@ class AccountServiceImplTest {
         account.setAbout("about");
         account.setCity("someCity");
         account.setCountry("someCountry");
-        account.setFirstName("someName");
+        account.setFirstName("TestyName");
         account.setLastName("someLastName");
         account.setRegDate(LocalDateTime.now());
         account.setBirthDate(LocalDate.of(2000, 1, 1));
@@ -336,33 +337,68 @@ class AccountServiceImplTest {
         account.setUpdatedOn(LocalDateTime.now());
         account.setEmojiStatus("someEmoji");
 
-        AccountDto dto = new AccountDto();
-        dto.setEmail("SomeDto@mail.ru");
-        dto.setPhone("888888");
-        dto.setPhoto("someDtoPhoto");
-        dto.setAbout("aboutDto");
-        dto.setCity("someDTOCity");
-        dto.setCountry("someDtoCountry");
-        dto.setFirstName("someDtoName");
-        dto.setLastName("someDtoLastName");
-        dto.setLastOnlineTime(LocalDateTime.now());
-        dto.setPhotoName("somePhotoName");
-        dto.setUpdatedOn(LocalDateTime.now());
-        dto.setEmojiStatus("someEmoji");
+        AccountUpdateRequest updateRequest = new AccountUpdateRequest(
+                "Something",
+                LocalDate.of(2000, 1, 1),
+                "Moscow",
+                "Russia",
+                ")",
+                "",
+                "TestLastName",
+                "79999999999",
+                "src/dsds.jpg"
+        );
+
+        AccountDto expectedDto = AccountDto.builder()
+                .id(account.getId())
+                .email(account.getEmail())
+                .phone(updateRequest.phone())
+                .photo(updateRequest.photo())
+                .about(updateRequest.about())
+                .city(updateRequest.city())
+                .country(updateRequest.country())
+                .firstName(account.getFirstName())
+                .lastName(updateRequest.lastName())
+                .regDate(account.getRegDate())
+                .birthDate(updateRequest.birthDate())
+                .lastOnlineTime(account.getLastOnlineTime())
+                .isOnline(account.isOnline())
+                .isBlocked(account.isBlocked())
+                .isDeleted(account.isDeleted())
+                .photoName(account.getPhotoName())
+                .createdOn(account.getCreatedOn())
+                .updatedOn(account.getUpdatedOn())
+                .emojiStatus(updateRequest.emojiStatus())
+                .build();
+
 
         when(repository.findById(userId)).thenReturn(Optional.of(account));
-        when(mapper.toDto(account)).thenReturn(dto);
+        when(mapper.toDto(account)).thenReturn(expectedDto);
 
-        AccountDto result = service.update(userId, dto);
+        AccountDto result = service.update(userId, updateRequest);
 
         assertNotNull(result);
-        assertEquals(dto.getFirstName(), result.getFirstName());
-        assertEquals(dto.getEmail(), result.getEmail());
+        assertEquals(result.getAbout(), updateRequest.about());
+        assertEquals("TestyName", result.getFirstName());
+        assertEquals(result.getLastName(), updateRequest.lastName());
+        assertEquals(result.getBirthDate(), updateRequest.birthDate());
     }
 
     @Test
     @DisplayName("Обновление аккаунта, если аккаунт не существует")
     void updateAccountIfAccountNotExist() {
+
+        AccountUpdateRequest updateRequest = new AccountUpdateRequest(
+                "Something",
+                LocalDate.of(2000, 1, 1),
+                "Moscow",
+                "Russia",
+                ")",
+                "TestName",
+                "TestLastName",
+                "79999999999",
+                "src/dsds.jpg"
+        );
 
         AccountDto dto = new AccountDto();
         dto.setEmail("SomeDto@mail.ru");
@@ -380,6 +416,6 @@ class AccountServiceImplTest {
 
         UUID userId = UUID.randomUUID();
         when(repository.findById(userId)).thenReturn(Optional.empty());
-        assertThrows(AccountNotFoundException.class, () -> service.update(userId, dto));
+        assertThrows(AccountNotFoundException.class, () -> service.update(userId, updateRequest));
     }
 }

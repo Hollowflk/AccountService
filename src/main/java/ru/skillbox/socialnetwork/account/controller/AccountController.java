@@ -10,6 +10,7 @@ import ru.skillbox.socialnetwork.account.dto.AccountDto;
 import ru.skillbox.socialnetwork.account.dto.AccountSearchDto;
 import ru.skillbox.socialnetwork.account.event.UserRegisteredEvent;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
+import ru.skillbox.socialnetwork.account.request.AccountUpdateRequest;
 import ru.skillbox.socialnetwork.account.service.impl.AccountService;
 
 import java.util.List;
@@ -29,8 +30,8 @@ public class AccountController {
     }
 
     @PutMapping("/me")
-    public AccountDto updateMe(@AuthenticationPrincipal UUID userId, @RequestBody AccountDto accountDto) {
-        return accountService.update(userId, accountDto);
+    public AccountDto updateMe(@AuthenticationPrincipal UUID userId, @RequestBody AccountUpdateRequest updateRequest) {
+        return accountService.update(userId, updateRequest);
     }
 
     @DeleteMapping("/me")

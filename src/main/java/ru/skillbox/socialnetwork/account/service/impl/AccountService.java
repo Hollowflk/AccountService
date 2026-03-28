@@ -6,6 +6,7 @@ import ru.skillbox.socialnetwork.account.dto.AccountByFilterDto;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
 import ru.skillbox.socialnetwork.account.dto.AccountSearchDto;
 import ru.skillbox.socialnetwork.account.event.UserRegisteredEvent;
+import ru.skillbox.socialnetwork.account.request.AccountUpdateRequest;
 
 import java.util.List;
 import java.util.UUID;
@@ -26,7 +27,7 @@ public interface AccountService {
 
     AccountDto createAccount(UserRegisteredEvent registeredEvent);
 
-    AccountDto update(UUID userId, AccountDto dto);
+    AccountDto update(UUID userId, AccountUpdateRequest updateRequest);
 
     void block(UUID accountId);
 

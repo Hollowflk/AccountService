@@ -18,6 +18,7 @@ import ru.skillbox.socialnetwork.account.kafka.KafkaProducer;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
 import ru.skillbox.socialnetwork.account.repository.AccountRepository;
+import ru.skillbox.socialnetwork.account.request.AccountUpdateRequest;
 import ru.skillbox.socialnetwork.account.specification.AccountSpecification;
 
 import java.text.MessageFormat;
@@ -106,25 +107,52 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     @Transactional
-    public AccountDto update(UUID userId, AccountDto dto) {
+    public AccountDto update(UUID userId, AccountUpdateRequest updateRequest) {
         Account updatedAccount = repository.findById(userId)
                 .orElseThrow(() -> new AccountNotFoundException("Аккаунт не найден."));
 
-        updatedAccount.setEmail(dto.getEmail());
-        updatedAccount.setPhone(dto.getPhone());
-        updatedAccount.setPhoto(dto.getPhoto());
-        updatedAccount.setAbout(dto.getAbout());
-        updatedAccount.setCity(dto.getCity());
-        updatedAccount.setCountry(dto.getCountry());
-        updatedAccount.setFirstName(dto.getFirstName());
-        updatedAccount.setLastName(dto.getLastName());
+        if (updateRequest.phone() != null && !updateRequest.phone().isBlank()) {
+            updatedAccount.setPhone(updateRequest.phone());
+        }
+
+        if (updateRequest.photo() != null && !updateRequest.photo().isBlank()) {
+            updatedAccount.setPhoto(updateRequest.photo());
+        }
+
+        if (updateRequest.about() != null && !updateRequest.about().isBlank()) {
+            updatedAccount.setAbout(updateRequest.about());
+        }
+
+        if (updateRequest.city() != null && !updateRequest.city().isBlank()) {
+            updatedAccount.setCity(updateRequest.city());
+        }
+
+        if (updateRequest.country() != null && !updateRequest.country().isBlank()) {
+            updatedAccount.setCountry(updateRequest.country());
+        }
+
+        if (updateRequest.firstName() != null && !updateRequest.firstName().isBlank()) {
+            updatedAccount.setFirstName(updateRequest.firstName());
+        }
+
+        if (updateRequest.lastName() != null && !updateRequest.lastName().isBlank()) {
+            updatedAccount.setLastName(updateRequest.lastName());
+        }
+
+        if (updateRequest.birthDate() != null) {
+            updatedAccount.setBirthDate(updateRequest.birthDate());
+        }
+
+        if (updateRequest.emojiStatus() != null && !updateRequest.emojiStatus().isBlank()) {
+            updatedAccount.setEmojiStatus(updateRequest.emojiStatus());
+        }
+
         updatedAccount.setUpdatedOn(LocalDateTime.now());
-        updatedAccount.setEmojiStatus(dto.getEmojiStatus());
 
         log.info("Аккаунт с id: {} обновлен.", userId);
         AccountDto accountDto = mapper.toDto(updatedAccount);
         kafkaProducer.sendToKafka(accountDto);
-        return mapper.toDto(updatedAccount);
+        return accountDto;
     }
 
     @Override
