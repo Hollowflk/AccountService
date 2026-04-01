@@ -7,4 +7,5 @@
 
     <include file="classpath:db/changelog/create_table_account.xml"/>
     <include file="classpath:db/changelog/insert_accounts_into_table_account.xml"/>
+    <include file="classpath:db/changelog/add_column_cover.xml"/>
 </databaseChangeLog>

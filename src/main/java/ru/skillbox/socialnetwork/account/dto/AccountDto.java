@@ -23,6 +23,8 @@ public class AccountDto {
 
     private String photo;
 
+    private String profileCover;
+
     private String about;
 
     private String city;

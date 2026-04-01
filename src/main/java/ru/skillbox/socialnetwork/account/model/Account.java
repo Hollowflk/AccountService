@@ -32,6 +32,9 @@ public class Account {
     @Column(name = "photo")
     private String photo;
 
+    @Column(name = "profile_cover")
+    private String profileCover;
+
     @Column(name = "about")
     private String about;
 
