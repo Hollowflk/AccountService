@@ -11,6 +11,7 @@ public record AccountUpdateRequest(
         String firstName,
         String lastName,
         String phone,
-        String photo
+        String photo,
+        String profileCover
 ) {
 }

@@ -61,7 +61,7 @@ package-job:
       --destination "${DOCKER_IMAGE}:${CI_COMMIT_SHORT_SHA}"
       --destination "${DOCKER_IMAGE}:latest"
       --cache=true
-      --cache-repo="${DOCKER_IMAGE}/cache"
+      --cache-repo="hollowflk/account-service-cache"
   only:
     - master
 

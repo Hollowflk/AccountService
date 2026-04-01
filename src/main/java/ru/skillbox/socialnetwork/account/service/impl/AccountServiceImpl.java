@@ -147,6 +147,10 @@ public class AccountServiceImpl implements AccountService {
             updatedAccount.setEmojiStatus(updateRequest.emojiStatus());
         }
 
+        if (updateRequest.profileCover() != null && !updateRequest.profileCover().isBlank()) {
+            updatedAccount.setProfileCover(updateRequest.profileCover());
+        }
+
         updatedAccount.setUpdatedOn(LocalDateTime.now());
 
         log.info("Аккаунт с id: {} обновлен.", userId);

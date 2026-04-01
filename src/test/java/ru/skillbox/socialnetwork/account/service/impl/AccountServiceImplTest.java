@@ -346,7 +346,8 @@ class AccountServiceImplTest {
                 "",
                 "TestLastName",
                 "79999999999",
-                "src/dsds.jpg"
+                "src/dsds.jpg",
+                "/cover"
         );
 
         AccountDto expectedDto = AccountDto.builder()
@@ -397,7 +398,8 @@ class AccountServiceImplTest {
                 "TestName",
                 "TestLastName",
                 "79999999999",
-                "src/dsds.jpg"
+                "src/dsds.jpg",
+                "/cover"
         );
 
         AccountDto dto = new AccountDto();
