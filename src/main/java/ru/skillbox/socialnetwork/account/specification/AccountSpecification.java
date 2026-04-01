@@ -45,4 +45,8 @@ public class AccountSpecification {
             return criteriaBuilder.equal(root.get("lastName"), lastName);
         };
     }
+
+    public static Specification<Account> isNonDeleted() {
+        return ((root, query, criteriaBuilder) -> criteriaBuilder.isFalse(root.get("deleted")));
+    }
 }

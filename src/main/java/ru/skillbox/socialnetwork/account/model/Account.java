@@ -57,13 +57,13 @@ public class Account {
     private LocalDateTime lastOnlineTime;
 
     @Column(name = "is_online")
-    private boolean isOnline;
+    private boolean online;
 
     @Column(name = "is_blocked")
-    private boolean isBlocked;
+    private boolean blocked;
 
     @Column(name = "is_deleted")
-    private boolean isDeleted;
+    private boolean deleted;
 
     @Column(name = "photo_name")
     private String photoName;

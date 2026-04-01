@@ -184,6 +184,7 @@ public class AccountServiceImpl implements AccountService {
                 .where(AccountSpecification.hasCity(searchDto.getCity()))
                 .and(AccountSpecification.hasCountry(searchDto.getCountry()))
                 .and(AccountSpecification.hasFirstName(searchDto.getFirstName()))
-                .and(AccountSpecification.hasLastName(searchDto.getLastName()));
+                .and(AccountSpecification.hasLastName(searchDto.getLastName()))
+                .and(AccountSpecification.isNonDeleted());
     }
 }

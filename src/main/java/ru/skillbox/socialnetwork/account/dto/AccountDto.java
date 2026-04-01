@@ -40,13 +40,13 @@ public class AccountDto {
     private LocalDateTime lastOnlineTime;
 
     @JsonProperty("isOnline")
-    private boolean isOnline;
+    private boolean online;
 
     @JsonProperty("isBlocked")
-    private boolean isBlocked;
+    private boolean blocked;
 
     @JsonProperty("isDeleted")
-    private boolean isDeleted;
+    private boolean deleted;
 
     private String photoName;
 
