@@ -10,7 +10,7 @@ import ru.skillbox.socialnetwork.account.service.impl.AccountService;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class KafkaConsumer {
+public class RegistrationListener {
 
     private final AccountService service;
 

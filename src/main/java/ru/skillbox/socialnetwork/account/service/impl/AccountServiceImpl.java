@@ -100,7 +100,7 @@ public class AccountServiceImpl implements AccountService {
         Optional<Account> accountIsExist = accountIsExist(registeredEvent);
         if (accountIsExist.isPresent()) {
             AccountDto dto = mapper.toDto(accountIsExist.get());
-            kafkaProducer.sendToKafka(dto);
+            kafkaProducer.sendRegistrationEventToKafka(dto);
             return dto;
         }
 
@@ -109,7 +109,7 @@ public class AccountServiceImpl implements AccountService {
         log.info("Новый аккаунт с id {} создан.", newAccount.getId());
         AccountDto dto = mapper.toDto(newAccount);
         repository.save(newAccount);
-        kafkaProducer.sendToKafka(dto);
+        kafkaProducer.sendRegistrationEventToKafka(dto);
         return mapper.toDto(newAccount);
     }
 
@@ -159,7 +159,7 @@ public class AccountServiceImpl implements AccountService {
 
         log.info("Аккаунт с id: {} обновлен.", userId);
         AccountDto accountDto = mapper.toDto(updatedAccount);
-        kafkaProducer.sendToKafka(accountDto);
+        kafkaProducer.sendRegistrationEventToKafka(accountDto);
         return accountDto;
     }
 
@@ -172,7 +172,7 @@ public class AccountServiceImpl implements AccountService {
         account.setBlocked(true);
         log.info("Аккаунт с id {} заблокирован.", accountId);
         AccountDto dto = mapper.toDto(account);
-        kafkaProducer.sendToKafka(dto);
+        kafkaProducer.sendRegistrationEventToKafka(dto);
     }
 
     @Override
@@ -184,7 +184,7 @@ public class AccountServiceImpl implements AccountService {
         account.setDeleted(true);
         log.info("Аккаунт с id: {} удалён.", accountId);
         AccountDto dto = mapper.toDto(account);
-        kafkaProducer.sendToKafka(dto);
+        kafkaProducer.sendRegistrationEventToKafka(dto);
     }
 
     private Optional<Account> accountIsExist(UserRegisteredEvent event) {

@@ -6,6 +6,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import ru.skillbox.socialnetwork.account.configuration.KafkaConfig;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
+import ru.skillbox.socialnetwork.account.kafka.dto.BirthDayNotification;
 
 import java.util.UUID;
 
@@ -14,11 +15,15 @@ import java.util.UUID;
 @Slf4j
 public class KafkaProducer {
 
-    private final KafkaTemplate<UUID, AccountDto> kafkaTemplate;
+    private final KafkaTemplate<UUID, Object> kafkaTemplate;
 
-    public void sendToKafka(AccountDto dto) {
+    public void sendRegistrationEventToKafka(AccountDto dto) {
         kafkaTemplate.send(KafkaConfig.ACCOUNT_CHANGES_TOPIC, dto);
         log.info("Отправление account с id {} в тему {}", dto.getId(), KafkaConfig.ACCOUNT_CHANGES_TOPIC);
     }
 
+    public void sendNotificationBirthDay(BirthDayNotification notificationDto) {
+        kafkaTemplate.send(KafkaConfig.NOTIFICATION_TOPIC, notificationDto);
+        log.info("У пользователя id: {} сегодня день рождения. Отправляю уведомление.", notificationDto.userId());
+    }
 }

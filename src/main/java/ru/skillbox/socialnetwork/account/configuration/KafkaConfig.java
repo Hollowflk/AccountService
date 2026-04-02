@@ -26,10 +26,16 @@ public class KafkaConfig {
     private String kafkaServer;
 
     public static final String ACCOUNT_CHANGES_TOPIC = "ACCOUNT_CHANGES";
+    public static final String NOTIFICATION_TOPIC = "notification-topic";
 
     @Bean
     public NewTopic accountChangesTopic() {
         return new NewTopic(ACCOUNT_CHANGES_TOPIC, 1, (short) 1);
+    }
+
+    @Bean
+    public NewTopic notificationTopic() {
+        return new NewTopic(NOTIFICATION_TOPIC, 1, (short) 1);
     }
 
     @Bean
@@ -42,7 +48,7 @@ public class KafkaConfig {
     }
 
     @Bean
-    public ProducerFactory<UUID, AccountDto> producerFactory() {
+    public ProducerFactory<UUID, Object> producerFactory() {
         return new DefaultKafkaProducerFactory<>(producerConfig());
     }
 
@@ -70,7 +76,7 @@ public class KafkaConfig {
     }
 
     @Bean
-    public KafkaTemplate<UUID, AccountDto> kafkaTemplate() {
+    public KafkaTemplate<UUID, Object> kafkaTemplate() {
         return new KafkaTemplate<>(producerFactory());
     }
 }
