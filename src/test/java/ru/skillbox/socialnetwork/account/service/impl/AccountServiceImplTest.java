@@ -343,6 +343,7 @@ class AccountServiceImplTest {
                 "",
                 "",
                 "",
+                "",
                 ""
         );
 
@@ -396,7 +397,8 @@ class AccountServiceImplTest {
                 "Test",
                 "Test",
                 "39729384817",
-                "newPhoto"
+                "newPhoto",
+                "src/newCover"
         );
 
         AccountDto dto = new AccountDto();
@@ -418,6 +420,7 @@ class AccountServiceImplTest {
     @DisplayName("Обновление аккаунта, поля null.")
     void updateAccountFieldsNull() {
         AccountUpdateRequest updateRequest = new AccountUpdateRequest(
+                null,
                 null,
                 null,
                 null,
@@ -480,7 +483,8 @@ class AccountServiceImplTest {
                 "TestName",
                 "TestLastName",
                 "79999999999",
-                "src/dsds.jpg"
+                "src/dsds.jpg",
+                "src/sds"
         );
 
         AccountDto dto = new AccountDto();
