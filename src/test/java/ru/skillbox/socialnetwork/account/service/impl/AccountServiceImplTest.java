@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -219,6 +220,7 @@ class AccountServiceImplTest {
 
         when(mapper.toEntity(registeredEvent)).thenReturn(account);
         when(mapper.toDto(any(Account.class))).thenReturn(dto);
+        when(repository.findByEmail(registeredEvent.email())).thenReturn(Optional.empty());
         when(repository.save(any(Account.class))).thenAnswer(inv -> inv.getArgument(0));
 
         AccountDto result = service.createAccount(registeredEvent);
@@ -243,16 +245,12 @@ class AccountServiceImplTest {
         account.setId(id);
         account.setBlocked(false);
 
-        AccountDto expected = new AccountDto();
-        expected.setId(account.getId());
-        expected.setBlocked(true);
-
         when(repository.findById(id)).thenReturn(Optional.of(account));
-        when(mapper.toDto(account)).thenReturn(expected);
+        when(mapper.toDto(account)).thenReturn(any(AccountDto.class));
         service.block(id);
 
         verify(repository, times(1)).findById(id);
-        assertEquals(expected.isBlocked(), true);
+        assertTrue(account.isBlocked());
     }
 
     @Test
@@ -273,7 +271,7 @@ class AccountServiceImplTest {
 
         when(repository.findById(id)).thenReturn(Optional.of(account));
         service.delete(id);
-        verify(repository, times(1)).delete(account);
+        assertThat(account.isDeleted()).isTrue();
     }
 
     @Test
@@ -311,78 +309,162 @@ class AccountServiceImplTest {
     }
 
     @Test
-    @DisplayName("Обновление аккаунта, если аккаунт найден")
-    void updateAccountIfAccountExist() {
-
+    @DisplayName("Обновление аккаунта, поля пустые.")
+    void updateAccountFilesBlank() {
         UUID userId = UUID.randomUUID();
 
         Account account = new Account();
         account.setId(userId);
-        account.setEmail("Some@mail.ru");
-        account.setPhone("99999999");
-        account.setPhoto("somePhoto");
-        account.setAbout("about");
-        account.setCity("someCity");
-        account.setCountry("someCountry");
-        account.setFirstName("TestyName");
-        account.setLastName("someLastName");
-        account.setRegDate(LocalDateTime.now());
-        account.setBirthDate(LocalDate.of(2000, 1, 1));
+        account.setEmail("SomeDto@mail.ru");
+        account.setPhone("888888");
+        account.setPhoto("someDtoPhoto");
+        account.setProfileCover("cover");
+        account.setAbout("aboutDto");
+        account.setCity("someDTOCity");
+        account.setCountry("someDtoCountry");
+        account.setFirstName("someDtoName");
+        account.setLastName("someDtoLastName");
+        account.setRegDate(LocalDateTime.now().minusDays(3));
+        account.setBirthDate(LocalDate.of(1999, 1, 1));
         account.setLastOnlineTime(LocalDateTime.now());
         account.setOnline(true);
         account.setBlocked(false);
         account.setDeleted(false);
         account.setPhotoName("somePhotoName");
-        account.setCreatedOn(LocalDateTime.now());
         account.setUpdatedOn(LocalDateTime.now());
         account.setEmojiStatus("someEmoji");
 
         AccountUpdateRequest updateRequest = new AccountUpdateRequest(
-                "Something",
-                LocalDate.of(2000, 1, 1),
+                "",
+                LocalDate.of(1999, 3, 3),
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+        );
+
+        AccountDto dto = new AccountDto();
+        when(repository.findById(any(UUID.class))).thenReturn(Optional.of(account));
+        when(mapper.toDto(account)).thenReturn(dto);
+        AccountDto accountDto = service.update(userId, updateRequest);
+
+        assertThat(account.getAbout()).isEqualTo("aboutDto");
+        assertThat(account.getBirthDate()).isEqualTo(LocalDate.of(1999, 3, 3));
+        assertThat(account.getCity()).isEqualTo("someDTOCity");
+        assertThat(account.getCountry()).isEqualTo("someDtoCountry");
+        assertThat(account.getFirstName()).isEqualTo("someDtoName");
+        assertThat(account.getLastName()).isEqualTo("someDtoLastName");
+        assertThat(account.getPhone()).isEqualTo("888888");
+        assertThat(account.getPhoto()).isEqualTo("someDtoPhoto");
+    }
+
+    @Test
+    @DisplayName("Обновление аккаунта, поля не пустые.")
+    void updateAccountFieldsNotBlank() {
+        UUID userId = UUID.randomUUID();
+
+        Account account = new Account();
+        account.setId(userId);
+        account.setEmail("SomeDto@mail.ru");
+        account.setPhone("888888");
+        account.setPhoto("someDtoPhoto");
+        account.setProfileCover("cover");
+        account.setAbout("aboutDto");
+        account.setCity("someDTOCity");
+        account.setCountry("someDtoCountry");
+        account.setFirstName("someDtoName");
+        account.setLastName("someDtoLastName");
+        account.setRegDate(LocalDateTime.now().minusDays(3));
+        account.setBirthDate(LocalDate.of(1999, 1, 1));
+        account.setLastOnlineTime(LocalDateTime.now());
+        account.setOnline(true);
+        account.setBlocked(false);
+        account.setDeleted(false);
+        account.setPhotoName("somePhotoName");
+        account.setUpdatedOn(LocalDateTime.now());
+        account.setEmojiStatus("someEmoji");
+
+        AccountUpdateRequest updateRequest = new AccountUpdateRequest(
+                "new about",
+                LocalDate.of(1999, 3, 3),
                 "Moscow",
                 "Russia",
                 ")",
-                "",
-                "TestLastName",
-                "79999999999",
-                "src/dsds.jpg",
-                "/cover"
+                "Test",
+                "Test",
+                "39729384817",
+                "newPhoto"
         );
 
-        AccountDto expectedDto = AccountDto.builder()
-                .id(account.getId())
-                .email(account.getEmail())
-                .phone(updateRequest.phone())
-                .photo(updateRequest.photo())
-                .about(updateRequest.about())
-                .city(updateRequest.city())
-                .country(updateRequest.country())
-                .firstName(account.getFirstName())
-                .lastName(updateRequest.lastName())
-                .regDate(account.getRegDate())
-                .birthDate(updateRequest.birthDate())
-                .lastOnlineTime(account.getLastOnlineTime())
-                .online(account.isOnline())
-                .blocked(account.isBlocked())
-                .deleted(account.isDeleted())
-                .photoName(account.getPhotoName())
-                .createdOn(account.getCreatedOn())
-                .updatedOn(account.getUpdatedOn())
-                .emojiStatus(updateRequest.emojiStatus())
-                .build();
+        AccountDto dto = new AccountDto();
+        when(repository.findById(any(UUID.class))).thenReturn(Optional.of(account));
+        when(mapper.toDto(account)).thenReturn(dto);
+        AccountDto accountDto = service.update(userId, updateRequest);
 
+        assertThat(account.getAbout()).isEqualTo("new about");
+        assertThat(account.getBirthDate()).isEqualTo(LocalDate.of(1999, 3, 3));
+        assertThat(account.getCity()).isEqualTo("Moscow");
+        assertThat(account.getCountry()).isEqualTo("Russia");
+        assertThat(account.getFirstName()).isEqualTo("Test");
+        assertThat(account.getLastName()).isEqualTo("Test");
+        assertThat(account.getPhone()).isEqualTo("39729384817");
+        assertThat(account.getPhoto()).isEqualTo("newPhoto");
+    }
 
-        when(repository.findById(userId)).thenReturn(Optional.of(account));
-        when(mapper.toDto(account)).thenReturn(expectedDto);
+    @Test
+    @DisplayName("Обновление аккаунта, поля null.")
+    void updateAccountFieldsNull() {
+        AccountUpdateRequest updateRequest = new AccountUpdateRequest(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+        );
 
-        AccountDto result = service.update(userId, updateRequest);
+        UUID userId = UUID.randomUUID();
 
-        assertNotNull(result);
-        assertEquals(result.getAbout(), updateRequest.about());
-        assertEquals("TestyName", result.getFirstName());
-        assertEquals(result.getLastName(), updateRequest.lastName());
-        assertEquals(result.getBirthDate(), updateRequest.birthDate());
+        Account account = new Account();
+        account.setId(userId);
+        account.setEmail("SomeDto@mail.ru");
+        account.setPhone("888888");
+        account.setPhoto("someDtoPhoto");
+        account.setProfileCover("cover");
+        account.setAbout("aboutDto");
+        account.setCity("someDTOCity");
+        account.setCountry("someDtoCountry");
+        account.setFirstName("someDtoName");
+        account.setLastName("someDtoLastName");
+        account.setRegDate(LocalDateTime.now().minusDays(3));
+        account.setBirthDate(LocalDate.of(1999, 1, 1));
+        account.setLastOnlineTime(LocalDateTime.now());
+        account.setOnline(true);
+        account.setBlocked(false);
+        account.setDeleted(false);
+        account.setPhotoName("somePhotoName");
+        account.setUpdatedOn(LocalDateTime.now());
+        account.setEmojiStatus("someEmoji");
+
+        AccountDto dto = new AccountDto();
+        when(repository.findById(any(UUID.class))).thenReturn(Optional.of(account));
+        when(mapper.toDto(account)).thenReturn(dto);
+        AccountDto accountDto = service.update(userId, updateRequest);
+
+        assertThat(account.getAbout()).isEqualTo("aboutDto");
+        assertThat(account.getBirthDate()).isEqualTo(LocalDate.of(1999, 1, 1));
+        assertThat(account.getCity()).isEqualTo("someDTOCity");
+        assertThat(account.getCountry()).isEqualTo("someDtoCountry");
+        assertThat(account.getFirstName()).isEqualTo("someDtoName");
+        assertThat(account.getLastName()).isEqualTo("someDtoLastName");
+        assertThat(account.getPhone()).isEqualTo("888888");
+        assertThat(account.getPhoto()).isEqualTo("someDtoPhoto");
     }
 
     @Test
@@ -398,8 +480,7 @@ class AccountServiceImplTest {
                 "TestName",
                 "TestLastName",
                 "79999999999",
-                "src/dsds.jpg",
-                "/cover"
+                "src/dsds.jpg"
         );
 
         AccountDto dto = new AccountDto();
@@ -419,5 +500,82 @@ class AccountServiceImplTest {
         UUID userId = UUID.randomUUID();
         when(repository.findById(userId)).thenReturn(Optional.empty());
         assertThrows(AccountNotFoundException.class, () -> service.update(userId, updateRequest));
+    }
+
+    @Test
+    @DisplayName("Возврат ранее зарегистрированного пользователя.")
+    void accountExist() {
+        UUID userId = UUID.randomUUID();
+        String email = "some@mail.ru";
+
+        UserRegisteredEvent registeredEvent = new UserRegisteredEvent(
+                userId,
+                email,
+                "someDtoName",
+                "someDtoLastName",
+                LocalDateTime.now()
+        );
+
+        Account oldAccount = new Account();
+        oldAccount.setId(userId);
+        oldAccount.setEmail(email);
+        oldAccount.setPhone("888888");
+        oldAccount.setPhoto("someDtoPhoto");
+        oldAccount.setProfileCover("cover");
+        oldAccount.setAbout("aboutDto");
+        oldAccount.setCity("someDTOCity");
+        oldAccount.setCountry("someDtoCountry");
+        oldAccount.setFirstName("someDtoName");
+        oldAccount.setLastName("someDtoLastName");
+        oldAccount.setRegDate(LocalDateTime.now().minusDays(3));
+        oldAccount.setBirthDate(LocalDate.of(1999, 1, 1));
+        oldAccount.setLastOnlineTime(LocalDateTime.now());
+        oldAccount.setOnline(true);
+        oldAccount.setBlocked(false);
+        oldAccount.setDeleted(true);
+        oldAccount.setPhotoName("somePhotoName");
+        oldAccount.setUpdatedOn(LocalDateTime.now());
+        oldAccount.setEmojiStatus("someEmoji");
+
+        AccountDto dto = AccountDto.builder()
+                .id(registeredEvent.userID())
+                .email(oldAccount.getEmail())
+                .phone(oldAccount.getPhone())
+                .photo(oldAccount.getPhoto())
+                .profileCover(oldAccount.getProfileCover())
+                .about(oldAccount.getAbout())
+                .city(oldAccount.getCity())
+                .country(oldAccount.getCountry())
+                .firstName(registeredEvent.firstName())
+                .lastName(registeredEvent.lastName())
+                .regDate(oldAccount.getRegDate())
+                .birthDate(oldAccount.getBirthDate())
+                .lastOnlineTime(oldAccount.getLastOnlineTime())
+                .online(false)
+                .blocked(oldAccount.isBlocked())
+                .deleted(false)
+                .photoName(oldAccount.getPhotoName())
+                .createdOn(oldAccount.getCreatedOn())
+                .updatedOn(oldAccount.getUpdatedOn())
+                .build();
+
+        when(mapper.toDto(any(Account.class))).thenReturn(dto);
+        when(repository.findByEmail(email)).thenReturn(Optional.of(oldAccount));
+
+        AccountDto result = service.createAccount(registeredEvent);
+
+        assertThat(result.getId()).isEqualTo(registeredEvent.userID());
+        assertThat(result.getEmail()).isEqualTo(registeredEvent.email());
+        assertThat(result.isDeleted()).isFalse();
+        assertThat(result.getPhone()).isEqualTo(oldAccount.getPhone());
+
+        ArgumentCaptor<Account> argument = ArgumentCaptor.forClass(Account.class);
+
+        verify(repository, times(1)).delete(any(Account.class));
+        verify(repository, times(1)).save(argument.capture());
+
+        assertThat(argument.getValue().getId()).isEqualTo(registeredEvent.userID());
+        assertThat(argument.getValue().getEmail()).isEqualTo(registeredEvent.email());
+        assertThat(argument.getValue().getFirstName()).isEqualTo(result.getFirstName());
     }
 }

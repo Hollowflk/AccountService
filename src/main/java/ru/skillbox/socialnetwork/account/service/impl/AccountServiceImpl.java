@@ -24,6 +24,7 @@ import ru.skillbox.socialnetwork.account.specification.AccountSpecification;
 import java.text.MessageFormat;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -96,13 +97,20 @@ public class AccountServiceImpl implements AccountService {
     @Override
     @Transactional
     public AccountDto createAccount(UserRegisteredEvent registeredEvent) {
+        Optional<Account> accountIsExist = accountIsExist(registeredEvent);
+        if (accountIsExist.isPresent()) {
+            AccountDto dto = mapper.toDto(accountIsExist.get());
+            kafkaProducer.sendRegistrationEventToKafka(dto);
+            return dto;
+        }
+
         Account newAccount = mapper.toEntity(registeredEvent);
         newAccount.setRegDate(registeredEvent.timeCreated());
         log.info("Новый аккаунт с id {} создан.", newAccount.getId());
         AccountDto dto = mapper.toDto(newAccount);
         repository.save(newAccount);
-        kafkaProducer.sendToKafka(dto);
-        return mapper.toDto(newAccount);
+        kafkaProducer.sendRegistrationEventToKafka(dto);
+        return dto;
     }
 
     @Override
@@ -155,7 +163,7 @@ public class AccountServiceImpl implements AccountService {
 
         log.info("Аккаунт с id: {} обновлен.", userId);
         AccountDto accountDto = mapper.toDto(updatedAccount);
-        kafkaProducer.sendToKafka(accountDto);
+        kafkaProducer.sendRegistrationEventToKafka(accountDto);
         return accountDto;
     }
 
@@ -168,7 +176,7 @@ public class AccountServiceImpl implements AccountService {
         account.setBlocked(true);
         log.info("Аккаунт с id {} заблокирован.", accountId);
         AccountDto dto = mapper.toDto(account);
-        kafkaProducer.sendToKafka(dto);
+        kafkaProducer.sendRegistrationEventToKafka(dto);
     }
 
     @Override
@@ -177,10 +185,45 @@ public class AccountServiceImpl implements AccountService {
         Account account = repository.findById(accountId).orElseThrow(
                 () -> new AccountNotFoundException(MessageFormat.format("Аккаунт с таким id {0} не найден.", accountId))
         );
-        repository.delete(account);
+        account.setDeleted(true);
         log.info("Аккаунт с id: {} удалён.", accountId);
         AccountDto dto = mapper.toDto(account);
-        kafkaProducer.sendToKafka(dto);
+        kafkaProducer.sendRegistrationEventToKafka(dto);
+    }
+
+    private Optional<Account> accountIsExist(UserRegisteredEvent event) {
+        Optional<Account> optionalAccount = repository.findByEmail(event.email());
+        if (optionalAccount.isPresent()) {
+            Account oldAccount = optionalAccount.get();
+            Account newAccount = Account.builder()
+                    .id(event.userID())
+                    .email(oldAccount.getEmail())
+                    .phone(oldAccount.getPhone())
+                    .photo(oldAccount.getPhoto())
+                    .profileCover(oldAccount.getProfileCover())
+                    .about(oldAccount.getAbout())
+                    .city(oldAccount.getCity())
+                    .country(oldAccount.getCountry())
+                    .firstName(event.firstName())
+                    .lastName(event.lastName())
+                    .regDate(event.timeCreated())
+                    .birthDate(oldAccount.getBirthDate())
+                    .lastOnlineTime(LocalDateTime.now())
+                    .online(false)
+                    .blocked(oldAccount.isBlocked())
+                    .deleted(false)
+                    .photoName(oldAccount.getPhotoName())
+                    .createdOn(oldAccount.getCreatedOn())
+                    .updatedOn(LocalDateTime.now())
+                    .emojiStatus(oldAccount.getEmojiStatus())
+                    .build();
+
+            repository.delete(oldAccount);
+            repository.save(newAccount);
+
+            return Optional.of(newAccount);
+        }
+        return Optional.empty();
     }
 
     private Specification<Account> createSpecification(AccountSearchDto searchDto) {
