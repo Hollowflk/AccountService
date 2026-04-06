@@ -110,7 +110,7 @@ public class AccountServiceImpl implements AccountService {
         AccountDto dto = mapper.toDto(newAccount);
         repository.save(newAccount);
         kafkaProducer.sendRegistrationEventToKafka(dto);
-        return mapper.toDto(newAccount);
+        return dto;
     }
 
     @Override
