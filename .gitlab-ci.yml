@@ -30,6 +30,7 @@ test-job:
     - ext
   services:
     - name: docker:27.5.1-dind
+      alias: docker
   variables:
     MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
     DOCKER_HOST: "tcp://docker:2375"
