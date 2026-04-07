@@ -13,6 +13,7 @@ import ru.skillbox.socialnetwork.account.repository.AccountRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -38,7 +39,7 @@ class SchedulerBirthDayServiceTest {
     void sendNotificationIfThereAreBirthday() {
         UUID userId = UUID.randomUUID();
         UUID userId2 = UUID.randomUUID();
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(ZoneId.of("Europe/Moscow"));
         Account account1 = createAccount(userId, LocalDate.of(1999, today.getMonthValue(), today.getDayOfMonth()));
         Account account2 = createAccount(userId2, LocalDate.of(2011, today.getMonthValue(), today.getDayOfMonth()));
         List<Account> accountList = List.of(account1, account2);
@@ -59,7 +60,7 @@ class SchedulerBirthDayServiceTest {
     @Test
     void doNotSendNotificationIfThereAreNoBirthday() {
         List<Account> accountList = new ArrayList<>();
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(ZoneId.of("Europe/Moscow"));
         when(repository.findAllByBirthDate(today.getMonthValue(), today.getDayOfMonth())).thenReturn(accountList);
         service.sendNotification();
         verify(kafkaProducer, never()).sendNotificationBirthDay(any(BirthDayNotification.class));
