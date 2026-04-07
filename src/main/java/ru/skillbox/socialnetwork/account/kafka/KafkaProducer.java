@@ -11,7 +11,7 @@ import ru.skillbox.socialnetwork.account.kafka.dto.BirthDayNotification;
 
 import java.util.UUID;
 
-@Profile("!serviceIntegrationTest")
+@Profile({"!serviceIntegrationTest", "kafkaProducerIntegrationTest"})
 @Service
 @RequiredArgsConstructor
 @Slf4j
