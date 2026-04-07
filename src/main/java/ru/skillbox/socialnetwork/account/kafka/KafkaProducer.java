@@ -2,6 +2,7 @@ package ru.skillbox.socialnetwork.account.kafka;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Profile;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import ru.skillbox.socialnetwork.account.configuration.KafkaConfig;
@@ -10,6 +11,7 @@ import ru.skillbox.socialnetwork.account.kafka.dto.BirthDayNotification;
 
 import java.util.UUID;
 
+@Profile("!serviceIntegrationTest")
 @Service
 @RequiredArgsConstructor
 @Slf4j

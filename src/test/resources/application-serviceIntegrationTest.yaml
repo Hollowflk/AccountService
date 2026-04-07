@@ -1,0 +1,10 @@
+spring:
+  cloud:
+    discovery:
+      enabled: false
+
+eureka:
+  client:
+    enabled: false
+
+AUTH_VALID_URL: http://localhost:8080/api/v1/auth/validate
