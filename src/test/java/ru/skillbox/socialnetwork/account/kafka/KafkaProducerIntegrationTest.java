@@ -32,7 +32,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.*;
 
 @ActiveProfiles("kafkaProducerIntegrationTest")
-@Testcontainers
+@Testcontainers(disabledWithoutDocker = true)
 @SpringJUnitConfig(classes = {
         KafkaConfig.class,
         KafkaProducer.class

@@ -1,5 +1,6 @@
 package ru.skillbox.socialnetwork.account.configuration;
 
+import org.apache.kafka.clients.admin.AdminClientConfig;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.producer.ProducerConfig;
@@ -9,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.kafka.annotation.EnableKafka;
 import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.core.*;
 import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
@@ -21,6 +23,7 @@ import java.util.UUID;
 
 @Profile("!serviceIntegrationTest")
 @Configuration
+@EnableKafka
 public class KafkaConfig {
 
     @Value("${spring.kafka.bootstrap-servers}")
@@ -28,6 +31,7 @@ public class KafkaConfig {
 
     public static final String ACCOUNT_CHANGES_TOPIC = "ACCOUNT_CHANGES";
     public static final String NOTIFICATION_TOPIC = "notification-topic";
+    public static final String USER_REGISTERED_TOPIC = "user.registered";
 
     @Bean
     public NewTopic accountChangesTopic() {
@@ -37,6 +41,16 @@ public class KafkaConfig {
     @Bean
     public NewTopic notificationTopic() {
         return new NewTopic(NOTIFICATION_TOPIC, 1, (short) 1);
+    }
+
+    @Bean
+    public NewTopic userRegisteredTopic() {return new NewTopic(USER_REGISTERED_TOPIC, 1, (short) 1);}
+
+    @Bean
+    public KafkaAdmin kafkaAdmin() {
+        Map<String, Object> configs = new HashMap<>();
+        configs.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaServer);
+        return new KafkaAdmin(configs);
     }
 
     @Bean
