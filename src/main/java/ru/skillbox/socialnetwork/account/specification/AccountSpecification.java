@@ -46,6 +46,15 @@ public class AccountSpecification {
         };
     }
 
+    public static Specification<Account> hasAuthor(String author) {
+        return (root, query, criteriaBuilder) -> {
+            if (author == null || author.isBlank()) {
+                return null;
+            }
+            return criteriaBuilder.equal(root.get("firstName"), author);
+        };
+    }
+
     public static Specification<Account> isNonDeleted() {
         return ((root, query, criteriaBuilder) -> criteriaBuilder.isFalse(root.get("deleted")));
     }

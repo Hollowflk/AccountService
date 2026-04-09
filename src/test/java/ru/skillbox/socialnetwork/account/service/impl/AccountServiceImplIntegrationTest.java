@@ -5,12 +5,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
+import ru.skillbox.socialnetwork.account.dto.AccountSearchDto;
 import ru.skillbox.socialnetwork.account.event.UserRegisteredEvent;
 import ru.skillbox.socialnetwork.account.kafka.KafkaProducer;
 import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
@@ -153,5 +157,63 @@ class AccountServiceImplIntegrationTest {
         account = repository.findById(userId).orElseThrow();
 
         assertThat(account.isDeleted()).isTrue();
+    }
+
+    @Test
+    @DisplayName("Поиск аккаунта. По имени.")
+    void searchByNameTest() {
+        String name = "Yan";
+        AccountSearchDto searchDto = new AccountSearchDto();
+        searchDto.setFirstName(name);
+        searchDto.setDeleted(false);
+        Pageable pageable = PageRequest.of(0, 10);
+
+        Account account = createAccount("Evgen", "Evegenovich");
+        repository.save(account);
+
+        Page<AccountDto> result = service.search(searchDto, pageable);
+
+        assertThat(result.getContent()).hasSize(1);
+        assertThat(result.getContent().getFirst().getFirstName()).isEqualTo(name);
+    }
+
+    @Test
+    @DisplayName("Поиск аккаунта. По author.")
+    void searchByAuthorTest() {
+        String authorName = "Ivan";
+        AccountSearchDto searchDto = new AccountSearchDto();
+        searchDto.setAuthor(authorName);
+        searchDto.setDeleted(false);
+        Pageable pageable = PageRequest.of(0, 10);
+
+        Page<AccountDto> result = service.search(searchDto, pageable);
+
+        assertThat(result.getContent()).hasSize(1);
+        assertThat(result.getContent().getFirst().getFirstName()).isEqualTo(authorName);
+    }
+
+    private Account createAccount(String name, String lastName) {
+        return Account.builder()
+                .id(UUID.randomUUID())
+                .email("someEmail@mail.ru")
+                .phone("somePhone")
+                .photo("somePhoto")
+                .profileCover("someProfileCover")
+                .about("someAbout")
+                .city("city")
+                .country("country")
+                .firstName(name)
+                .lastName(lastName)
+                .regDate(LocalDateTime.now())
+                .birthDate(LocalDate.of(2012, 12, 12))
+                .lastOnlineTime(LocalDateTime.now().minusMinutes(2))
+                .online(false)
+                .blocked(false)
+                .deleted(false)
+                .photoName("photoName")
+                .createdOn(LocalDateTime.now())
+                .updatedOn(LocalDateTime.now())
+                .emojiStatus("status")
+                .build();
     }
 }

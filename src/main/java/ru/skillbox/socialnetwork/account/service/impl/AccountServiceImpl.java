@@ -232,6 +232,7 @@ public class AccountServiceImpl implements AccountService {
                 .and(AccountSpecification.hasCountry(searchDto.getCountry()))
                 .and(AccountSpecification.hasFirstName(searchDto.getFirstName()))
                 .and(AccountSpecification.hasLastName(searchDto.getLastName()))
+                .and(AccountSpecification.hasAuthor(searchDto.getAuthor()))
                 .and(AccountSpecification.isNonDeleted());
     }
 }

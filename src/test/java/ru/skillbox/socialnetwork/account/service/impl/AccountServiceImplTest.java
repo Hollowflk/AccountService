@@ -22,6 +22,7 @@ import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
 import ru.skillbox.socialnetwork.account.repository.AccountRepository;
 import ru.skillbox.socialnetwork.account.request.AccountUpdateRequest;
+import ru.skillbox.socialnetwork.account.specification.AccountSpecification;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -290,8 +291,8 @@ class AccountServiceImplTest {
         searchDto.setFirstName("Ivan");
         Pageable pageable = PageRequest.of(0, 10);
 
-        Account account = new Account();
-        AccountDto accountDto = new AccountDto();
+        Account account = createAccount("Ivan", "Ivanovich");
+        AccountDto accountDto = createAccountDto("Ivan", "Ivanovich");
         Page<Account> accountPage = new PageImpl<>(List.of(account));
 
         when(repository.findAll(any(Specification.class), eq(pageable)))
@@ -302,7 +303,8 @@ class AccountServiceImplTest {
 
         assertNotNull(result);
         assertEquals(1, result.getContent().size());
-        assertEquals(accountDto, result.getContent().get(0));
+        assertEquals(accountDto, result.getContent().getFirst());
+        assertThat(result.getContent().getFirst().getFirstName()).isEqualTo("Ivan");
 
         verify(repository).findAll(any(Specification.class), eq(pageable));
         verify(mapper).toDto(any(Account.class));
@@ -581,5 +583,55 @@ class AccountServiceImplTest {
         assertThat(argument.getValue().getId()).isEqualTo(registeredEvent.userID());
         assertThat(argument.getValue().getEmail()).isEqualTo(registeredEvent.email());
         assertThat(argument.getValue().getFirstName()).isEqualTo(result.getFirstName());
+    }
+
+    private AccountDto createAccountDto(String name, String lastName) {
+        return AccountDto.builder()
+                .id(UUID.randomUUID())
+                .email("someEmail@mail.ru")
+                .phone("somePhone")
+                .photo("somePhoto")
+                .profileCover("someProfileCover")
+                .about("someAbout")
+                .city("city")
+                .country("country")
+                .firstName(name)
+                .lastName(lastName)
+                .regDate(LocalDateTime.now())
+                .birthDate(LocalDate.of(2012, 12, 12))
+                .lastOnlineTime(LocalDateTime.now().minusMinutes(2))
+                .online(false)
+                .blocked(false)
+                .deleted(false)
+                .photoName("photoName")
+                .createdOn(LocalDateTime.now())
+                .updatedOn(LocalDateTime.now())
+                .emojiStatus("status")
+                .build();
+    }
+
+    private Account createAccount(String name, String lastName) {
+        return Account.builder()
+                .id(UUID.randomUUID())
+                .email("someEmail@mail.ru")
+                .phone("somePhone")
+                .photo("somePhoto")
+                .profileCover("someProfileCover")
+                .about("someAbout")
+                .city("city")
+                .country("country")
+                .firstName(name)
+                .lastName(lastName)
+                .regDate(LocalDateTime.now())
+                .birthDate(LocalDate.of(2012, 12, 12))
+                .lastOnlineTime(LocalDateTime.now().minusMinutes(2))
+                .online(false)
+                .blocked(false)
+                .deleted(false)
+                .photoName("photoName")
+                .createdOn(LocalDateTime.now())
+                .updatedOn(LocalDateTime.now())
+                .emojiStatus("status")
+                .build();
     }
 }
