@@ -2,10 +2,7 @@ package ru.skillbox.socialnetwork.account.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +20,7 @@ import ru.skillbox.socialnetwork.account.specification.AccountSpecification;
 
 import java.text.MessageFormat;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -66,8 +64,13 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public Page<AccountDto> search(AccountSearchDto searchDto, Pageable pageable) {
         log.info("Поиск по searchDto.");
+        Sort sort = pageable.getSort().and(Sort.by("regDate").descending());
+        Pageable newPageable = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                sort);
         Specification<Account> specification = createSpecification(searchDto);
-        Page<Account> accounts = repository.findAll(specification, pageable);
+        Page<Account> accounts = repository.findAll(specification, newPageable);
         return accounts.map(mapper::toDto);
     }
 

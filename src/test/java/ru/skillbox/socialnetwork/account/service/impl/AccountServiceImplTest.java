@@ -1,5 +1,6 @@
 package ru.skillbox.socialnetwork.account.service.impl;
 
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,7 +23,6 @@ import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.model.Account;
 import ru.skillbox.socialnetwork.account.repository.AccountRepository;
 import ru.skillbox.socialnetwork.account.request.AccountUpdateRequest;
-import ru.skillbox.socialnetwork.account.specification.AccountSpecification;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -34,6 +34,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@Slf4j
 @ExtendWith(MockitoExtension.class)
 class AccountServiceImplTest {
 
@@ -295,20 +296,20 @@ class AccountServiceImplTest {
         AccountDto accountDto = createAccountDto("Ivan", "Ivanovich");
         Page<Account> accountPage = new PageImpl<>(List.of(account));
 
-        when(repository.findAll(any(Specification.class), eq(pageable)))
+        when(repository.findAll(any(Specification.class), any(Pageable.class)))
                 .thenReturn(accountPage);
         when(mapper.toDto(account)).thenReturn(accountDto);
 
         Page<AccountDto> result = service.search(searchDto, pageable);
-
         assertNotNull(result);
         assertEquals(1, result.getContent().size());
         assertEquals(accountDto, result.getContent().getFirst());
         assertThat(result.getContent().getFirst().getFirstName()).isEqualTo("Ivan");
 
-        verify(repository).findAll(any(Specification.class), eq(pageable));
+        verify(repository).findAll(any(Specification.class), any(Pageable.class));
         verify(mapper).toDto(any(Account.class));
     }
+
 
     @Test
     @DisplayName("Обновление аккаунта, поля пустые.")
@@ -632,6 +633,31 @@ class AccountServiceImplTest {
                 .createdOn(LocalDateTime.now())
                 .updatedOn(LocalDateTime.now())
                 .emojiStatus("status")
+                .build();
+    }
+
+    private AccountDto mapToDto(Account account) {
+        return AccountDto.builder()
+                .id(account.getId())
+                .email(account.getEmail())
+                .phone(account.getPhone())
+                .photo(account.getPhoto())
+                .profileCover(account.getProfileCover())
+                .about(account.getAbout())
+                .city(account.getCity())
+                .country(account.getCountry())
+                .firstName(account.getFirstName())
+                .lastName(account.getLastName())
+                .regDate(account.getRegDate())
+                .birthDate(account.getBirthDate())
+                .lastOnlineTime(account.getLastOnlineTime())
+                .online(account.isOnline())
+                .blocked(account.isBlocked())
+                .deleted(account.isDeleted())
+                .photoName(account.getPhotoName())
+                .createdOn(account.getCreatedOn())
+                .updatedOn(account.getUpdatedOn())
+                .emojiStatus(account.getEmojiStatus())
                 .build();
     }
 }

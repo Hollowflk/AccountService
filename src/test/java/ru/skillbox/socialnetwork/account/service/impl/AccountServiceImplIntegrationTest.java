@@ -24,6 +24,7 @@ import ru.skillbox.socialnetwork.account.request.AccountUpdateRequest;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
@@ -190,6 +191,33 @@ class AccountServiceImplIntegrationTest {
 
         assertThat(result.getContent()).hasSize(1);
         assertThat(result.getContent().getFirst().getFirstName()).isEqualTo(authorName);
+    }
+
+    @Test
+    @DisplayName("Поиск аккаунтов по searchDto и сортировка.")
+    void searchAllAccountBySearchDtoTest() {
+        AccountSearchDto searchDto = new AccountSearchDto();
+        Pageable pageable = PageRequest.of(0, 10);
+
+        Account newAccount1 = createAccount("Jon", "Jones");
+        newAccount1.setRegDate(LocalDateTime.of(LocalDate.of(2024, 3, 3), LocalTime.of(12, 12)));
+        repository.save(newAccount1);
+
+        Account newAccount2 = createAccount("Marry", "Crix");
+        newAccount2.setRegDate(LocalDateTime.of(LocalDate.of(2025, 1, 8), LocalTime.of(18, 32)));
+        repository.save(newAccount2);
+
+        Account newAccount3 = createAccount("Havier", "Mortero");
+        newAccount3.setRegDate(LocalDateTime.of(LocalDate.of(2022, 9, 23), LocalTime.of(2, 29)));
+        repository.save(newAccount3);
+
+        Page<AccountDto> result = service.search(searchDto, pageable);
+
+        for (AccountDto dto : result) {
+            System.out.println(dto.getRegDate());
+        }
+
+        assertThat(result.getPageable().getSort().isSorted()).isTrue();
     }
 
     private Account createAccount(String name, String lastName) {
