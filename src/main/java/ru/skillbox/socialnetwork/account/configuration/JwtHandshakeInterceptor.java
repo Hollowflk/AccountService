@@ -1,11 +1,11 @@
 package ru.skillbox.socialnetwork.account.configuration;
 
-import jakarta.servlet.http.Cookie;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
-import org.springframework.http.server.ServletServerHttpRequest;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.server.support.HttpSessionHandshakeInterceptor;
@@ -23,36 +23,19 @@ public class JwtHandshakeInterceptor extends HttpSessionHandshakeInterceptor {
 
     @Override
     public boolean beforeHandshake(ServerHttpRequest request, ServerHttpResponse response, WebSocketHandler wsHandler, Map<String, Object> attributes) throws Exception {
-        if (request instanceof ServletServerHttpRequest serverHttpRequest) {
-            Cookie[] cookies = serverHttpRequest.getServletRequest().getCookies();
-            String token = getJwtTokenFromCookie(cookies);
-
-            if (token == null) {
-                return false;
-            }
-
-            if (!jwtService.validateJwtToken(token)) {
-                log.info("Валидация токена не пройдена.");
-                return false;
-            }
-            log.info("Получен jwtToken.");
-            UUID userId = jwtService.getUserIdFromToken(token);
-            if (userId != null) {
-                attributes.put("userId", userId);
-            }
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            log.warn("аутентификация отсутствует.");
+            return false;
         }
-        return super.beforeHandshake(request, response, wsHandler, attributes);
-    }
+        Object principal = authentication.getPrincipal();
 
-    private String getJwtTokenFromCookie(Cookie[] cookies) {
-        if (cookies == null || cookies.length == 0) {
-            return null;
+        if (!(principal instanceof UUID userId)) {
+            log.warn("Principal не userId. principal={}", principal);
+            return false;
         }
-        for (Cookie cookie : cookies) {
-            if (cookie.getName().equals("jwt")) {
-                return cookie.getValue();
-            }
-        }
-        return null;
+        attributes.put("userId", userId);
+        log.info("Добавлен userId в attributes.");
+        return true;
     }
 }
