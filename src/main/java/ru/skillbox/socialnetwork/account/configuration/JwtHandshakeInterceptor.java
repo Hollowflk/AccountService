@@ -1,5 +1,6 @@
 package ru.skillbox.socialnetwork.account.configuration;
 
+import jakarta.servlet.http.Cookie;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.server.ServerHttpRequest;
@@ -23,7 +24,13 @@ public class JwtHandshakeInterceptor extends HttpSessionHandshakeInterceptor {
     @Override
     public boolean beforeHandshake(ServerHttpRequest request, ServerHttpResponse response, WebSocketHandler wsHandler, Map<String, Object> attributes) throws Exception {
         if (request instanceof ServletServerHttpRequest serverHttpRequest) {
-            String token = serverHttpRequest.getServletRequest().getParameter("token");
+            Cookie[] cookies = serverHttpRequest.getServletRequest().getCookies();
+            String token = getJwtTokenFromCookie(cookies);
+
+            if (token == null) {
+                return false;
+            }
+
             if (!jwtService.validateJwtToken(token)) {
                 log.info("Валидация токена не пройдена.");
                 return false;
@@ -35,5 +42,14 @@ public class JwtHandshakeInterceptor extends HttpSessionHandshakeInterceptor {
             }
         }
         return super.beforeHandshake(request, response, wsHandler, attributes);
+    }
+
+    private String getJwtTokenFromCookie(Cookie[] cookies) {
+        for (Cookie cookie : cookies) {
+            if (cookie.getName().equals("jwt")) {
+                return cookie.getValue();
+            }
+        }
+        return null;
     }
 }
