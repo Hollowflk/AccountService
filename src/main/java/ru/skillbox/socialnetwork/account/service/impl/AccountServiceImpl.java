@@ -230,6 +230,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
+    @Transactional
     public void save(Account account) {
         repository.save(account);
     }
