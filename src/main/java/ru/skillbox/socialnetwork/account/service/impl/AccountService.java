@@ -6,6 +6,7 @@ import ru.skillbox.socialnetwork.account.dto.AccountByFilterDto;
 import ru.skillbox.socialnetwork.account.dto.AccountDto;
 import ru.skillbox.socialnetwork.account.dto.AccountSearchDto;
 import ru.skillbox.socialnetwork.account.event.UserRegisteredEvent;
+import ru.skillbox.socialnetwork.account.model.Account;
 import ru.skillbox.socialnetwork.account.request.AccountUpdateRequest;
 
 import java.util.List;
@@ -32,4 +33,6 @@ public interface AccountService {
     void block(UUID accountId);
 
     void delete(UUID accountId);
+
+    void save(Account account);
 }

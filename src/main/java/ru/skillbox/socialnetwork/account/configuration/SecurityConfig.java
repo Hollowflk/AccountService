@@ -28,8 +28,9 @@ public class SecurityConfig {
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth ->
-                        auth.requestMatchers(
-                                "/api/v1/account/**").authenticated().anyRequest().authenticated())
+                        auth
+                                .requestMatchers("/api/v1/account/**").authenticated()
+                                .requestMatchers("/ws").permitAll())
                 .addFilterBefore(tokenFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

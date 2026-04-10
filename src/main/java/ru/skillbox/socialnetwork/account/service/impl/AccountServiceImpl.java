@@ -229,6 +229,11 @@ public class AccountServiceImpl implements AccountService {
         return Optional.empty();
     }
 
+    @Override
+    public void save(Account account) {
+        repository.save(account);
+    }
+
     private Specification<Account> createSpecification(AccountSearchDto searchDto) {
         return Specification
                 .where(AccountSpecification.hasCity(searchDto.getCity()))
