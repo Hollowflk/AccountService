@@ -45,6 +45,9 @@ public class JwtHandshakeInterceptor extends HttpSessionHandshakeInterceptor {
     }
 
     private String getJwtTokenFromCookie(Cookie[] cookies) {
+        if (cookies == null || cookies.length == 0) {
+            return null;
+        }
         for (Cookie cookie : cookies) {
             if (cookie.getName().equals("jwt")) {
                 return cookie.getValue();
