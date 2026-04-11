@@ -27,6 +27,7 @@ import ru.skillbox.socialnetwork.account.mapper.AccountMapper;
 import ru.skillbox.socialnetwork.account.request.AccountUpdateRequest;
 import ru.skillbox.socialnetwork.account.security.JwtService;
 import ru.skillbox.socialnetwork.account.service.impl.AccountService;
+import ru.skillbox.socialnetwork.account.session.SessionManager;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -62,6 +63,9 @@ class AccountControllerTest {
 
     @MockitoBean
     private JwtService jwtService;
+
+    @MockitoBean
+    private SessionManager sessionManager;
 
     @Test
     @DisplayName("Возвращает текущего пользователя.")
