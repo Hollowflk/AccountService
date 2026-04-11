@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.account.configuration;
+package ru.skillbox.socialnetwork.account.webSocket;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,7 +14,7 @@ import ru.skillbox.socialnetwork.account.security.JwtService;
 import java.util.Map;
 import java.util.UUID;
 
-@Component
+//@Component
 @Slf4j
 @RequiredArgsConstructor
 public class JwtHandshakeInterceptor extends HttpSessionHandshakeInterceptor {

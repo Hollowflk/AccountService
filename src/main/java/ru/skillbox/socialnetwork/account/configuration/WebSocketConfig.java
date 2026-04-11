@@ -5,10 +5,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
+import ru.skillbox.socialnetwork.account.webSocket.JwtHandshakeInterceptor;
 import ru.skillbox.socialnetwork.account.webSocket.WebSocket;
 
-@Configuration
-@EnableWebSocket
+//@Configuration
+//@EnableWebSocket
 @RequiredArgsConstructor
 public class WebSocketConfig implements WebSocketConfigurer {
 

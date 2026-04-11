@@ -27,10 +27,11 @@ public class SecurityConfig {
                         .authenticationEntryPoint(authenticationEntryPoint))
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth ->
-                        auth
+                .authorizeHttpRequests(
+                        auth -> auth
                                 .requestMatchers("/api/v1/account/**").authenticated()
-                                .requestMatchers("/ws/**").permitAll())
+//                                .requestMatchers("/ws/**").permitAll()
+                                )
                 .addFilterBefore(tokenFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

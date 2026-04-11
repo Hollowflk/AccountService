@@ -13,7 +13,7 @@ import ru.skillbox.socialnetwork.account.service.impl.AccountService;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+//@Component
 @RequiredArgsConstructor
 @Slf4j
 public class WebSocket extends TextWebSocketHandler {
